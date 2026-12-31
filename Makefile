@@ -1,4 +1,4 @@
-.PHONY: all help cortical subcortical simulations plot_empirical plot_subcortical plot_simulations supp_empirical supp_simulations
+.PHONY: all help cortical subcortical simulations plot_empirical plot_subcortical plot_simulations supp_empirical supp_simulations theory
 
 PYTHON ?= python
 
@@ -14,6 +14,7 @@ help:
 		@echo "  plot_simulations    to generate figures for simulation analyses"
 		@echo "  supp_cortical       to run all supplementary analyses + figure-generating code"
 		@echo "  supp_simulations    to run all supplementary analyses + figure-generating code"
+		@echo "  theory              to run the simulations for the theory paper + figure-generating code (not in 'all')"
 		@echo "  all                 to run *all the things*"
 
 cortical:
@@ -82,3 +83,7 @@ supp_simulations:
 		@echo "Running supplementary simulation analyses + generating supp figures\n"
 		${PYTHON} scripts/simulations/run_simulated_nulls_parallel.py --run_moran
 		${PYTHON} scripts/supp_simulations/plot_moran.py
+
+theory:
+		@echo "Running the simulations for the theory paper + generating figures\n"
+		PYTHON=${PYTHON} scripts/theory/run_all.sh

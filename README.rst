@@ -56,6 +56,7 @@ If you just want to re-run specific analyses, you can pass different arguments t
 * ``plot_simulations``: Generate Figs. 3 and 6.
 * ``supp_cortical``: Run all supplementary cortical analyses and generate supplementary figures.
 * ``supp_simulations``: Run all supplementary simulated analyses and generate supplementary figures.
+* ``theory``: Run the simulations for our follow-up paper on the theory of eigenstrapping, and generate its figures and tables. This is not part of ``make all``. See `scripts/theory <scripts/theory/README.rst>`_.
 
 Each of these including ``make all`` can be sped up dramatically by having access to multiple cpu threads (although it's important to note that the computational time analysis in ``supp_cortical`` is ALWAYS run with one thread even if there is more than one available).
 
