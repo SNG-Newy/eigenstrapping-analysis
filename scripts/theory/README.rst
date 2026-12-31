@@ -8,7 +8,7 @@ Requirements
 
 * `eigenstrapping <https://github.com/SNG-Newy/eigenstrapping>`_, installed from GitHub (this brings in ``neuromaps``, ``nibabel``, ``numpy``, ``scipy``, ``scikit-learn``, ``joblib`` and ``matplotlib``)
 * `Connectome Workbench <https://www.humanconnectome.org/software/get-connectome-workbench>`_, only to check our FWHM estimate in ``fig2_truncation.py``, which skips the check if ``wb_command`` is not found
-* ``netneurotools`` and ``parspin``, only for ``fig4_timing.py old``
+* ``netneurotools`` and ``parspin``, only for ``fig4_timing.py old``. Version 0.2.4 of ``netneurotools`` does not import with SciPy 1.17, because it uses a function that SciPy 1.14.1 has and 1.17 does not.
 
 The fsaverage5 surface and the gene expression map are downloaded by ``neuromaps`` the first time they are needed. The cognitive map comes with the toolbox.
 
