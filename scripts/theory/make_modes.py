@@ -15,9 +15,8 @@ from paths import RESULTS, surface_files
 N_MODES = 2499
 
 
-def load_mesh():
+def load_mesh(surface, wall):
     """Vertices and faces of the largest connected piece outside the medial wall"""
-    surface, wall = surface_files()
     surface = nib.load(surface)
     vertices = surface.agg_data("pointset").astype(float)
     faces = surface.agg_data("triangle")
@@ -53,7 +52,7 @@ def fem(v, f):
 
 
 if __name__ == "__main__":
-    v, f, keep = load_mesh()
+    v, f, keep = load_mesh(*surface_files())
     stiffness, mass = fem(v, f)
     scale = sp.diags(1 / np.sqrt(mass))
     H = (scale @ stiffness @ scale).toarray()
