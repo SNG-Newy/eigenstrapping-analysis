@@ -59,6 +59,8 @@ If you just want to re-run specific analyses, you can pass different arguments t
 * ``supp_simulations``: Run all supplementary simulated analyses and generate supplementary figures.
 * ``theory``: Run the simulations for our follow-up paper on the theory of eigenstrapping, and generate its figures and tables. This is not part of ``make all``. See `scripts/theory <scripts/theory/README.rst>`_.
 
+The results in the theory paper are also proved in Lean 4. The proofs are in `lean-pkg <lean-pkg/README.md>`_, which has its own licence (CC BY-NC 4.0). They are not needed to run the analyses.
+
 Each of these including ``make all`` can be sped up dramatically by having access to multiple cpu threads (although it's important to note that the computational time analysis in ``supp_cortical`` is ALWAYS run with one thread even if there is more than one available).
 
 
