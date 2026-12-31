@@ -13,6 +13,8 @@ import matplotlib.pyplot as plt
 from parspin import simnulls
 from dataclasses import asdict, make_dataclass
 from pathlib import Path
+from eigenstrapping.datasets import fetch_data
+import neuromaps.datasets as ndatasets
 
 OUTDIR = Path('results/supplementary/comp_time').resolve()
 
@@ -25,25 +27,27 @@ CompTime = make_dataclass(
     'CompTime', ('surface', 'modes', 'runtime')
 )
 USE_CACHED = True
+USE_PERMS = True
 
 def make_stripplot(fn):
     "cached.csv or uncached.csv"
     data = pd.read_csv(fn)
-    fig, ax = plt.subplots(1,1)
+    fig, ax = plt.subplots(1,1, figsize=(6, 4))
     ax = sns.stripplot(x='runtime', y='surface', hue='modes', dodge=True, ax=ax,
-                       data=data)
+                       data=data, palette=sns.color_palette("hls", 3))
     ax.set_xscale('log')
-    xl = (10**0, 10**6)
+    xl = (10**1, 10**3)
     ax.hlines(np.arange(0.5, 2.5), *xl, linestyle='dashed', linewidth=0.5,
               color=np.array([50, 50, 50]) / 255)
    
-    ax.set(xlim=xl, ylim=(2.5, -0.5))
+    ax.set(xlim=xl, ylim=(1.5, -0.5))
     plt.xticks(size=15)
     plt.yticks(size=15)
     plt.xlabel('Runtime (seconds)', size=20)
     plt.ylabel('Surface type', size=20)
     #ax.legend_.set_visible(False)
     sns.despine(ax=ax)
+    plt.show()
 
 def output_exists(data, surface, nmode, repeat):
     if len(data) == 0:
@@ -68,14 +72,20 @@ def compute_runtimes():
         if USE_CACHED:
             emodes = np.loadtxt(f'results/{SURFACE}_emodes.txt')
             evals = np.loadtxt(f'results/{SURFACE}_evals.txt')
+            if USE_PERMS:
+                permutations = np.load(fetch_data(name='eigenperms', space=SURFACE, den='10k' if SURFACE == 'fsaverage5' else '32k', hemi='lh'))
+            else:
+                permutations = None
         else:
             emodes = None
             evals = None
-        for nmode in [200, 1000, 2500, 5000]:
+            permutations = None
+        
+        for nmode in [200, 500, 1000]:#, 2500, 5000]:
             for repeat in range(nrepeats):
                 if output_exists(data, SURFACE, nmode, repeat):
                     continue
-                data.append(get_surface_runtime(x, SURFACE, nmode, emodes, evals))
+                data.append(get_surface_runtime(x, SURFACE, nmode, emodes, evals, permutations))
                 pd.DataFrame(data)[cols].to_csv(fn, index=False)
                 
     # vol - no caching necessary
@@ -88,16 +98,17 @@ def compute_runtimes():
                 
     return fn
 
-def get_surface_runtime(x, SURFACE, nmode, emodes=None, evals=None):
+def get_surface_runtime(x, SURFACE, nmode, emodes=None, evals=None, permutations=None):
     start = time.time()
     
     surf = f'datasets/surfaces/standard/{SURFACE}.L.pial.surf.gii'
     medial = f'datasets/masks/{SURFACE}_medial_wall_lh_masked.txt'
     # calculate null
     eigen = SurfaceEigenstrapping(x, surf, evals=evals, emodes=emodes,
-                                  num_modes=nmode, use_cholmod=True,
-                                  medial=medial,
-                                  )
+                                    num_modes=nmode, use_cholmod=True,
+                                    medial=medial, eigen_perms=permutations
+                                    )
+        
     nulls = eigen(n=nsurrs)
     
     if nulls is not None:
@@ -130,6 +141,6 @@ def get_vol_runtime(nmode):
 
 
 for cache in (True, False):
-    globals()['USE_CACHED'] = False
+    globals()['USE_CACHED'] = cache
     fn = compute_runtimes()
     make_stripplot(fn)
