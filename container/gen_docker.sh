@@ -19,7 +19,6 @@ tag=eigenstrapping_analysis
 # use neurodocker (<3) to make a Docker recipe and build the Docker
 # image. this should only happen if the image doesn't already exist
 if [ ! -f container/${tag}.simg ]; then
-  if [ ! -f container/license.txt ]; then touch container/license.txt; fi
   docker run repronim/neurodocker:0.7.0                                       \
     generate docker                                                           \
     -b ubuntu:18.04                                                           \
@@ -29,7 +28,6 @@ if [ ! -f container/${tag}.simg ]; then
       git less nano make connectome-workbench gmsh                            \
     --freesurfer                                                              \
       version=6.0.0-min                                                       \
-      license_path=container/license.txt                                      \
       exclude_paths=subjects/V1_average                                       \
     --copy ./environment.yml /opt/environment.yml                             \
     --miniconda                                                               \

@@ -124,7 +124,6 @@ RUN echo '{ \
     \n      "freesurfer", \
     \n      { \
     \n        "version": "6.0.0-min", \
-    \n        "license_path": "container/license.txt", \
     \n        "exclude_paths": "subjects/V1_average" \
     \n      } \
     \n    ], \
@@ -161,8 +160,7 @@ RUN echo    '===================================================================
     && echo '||  This program comes with ABSOLUTELY NO WARRANTY and is not fit for  ||' \
     && echo '||  for clinical, diagnostic or medical usage of any sort, and may not ||' \
     && echo '||                        be commercialized.                           ||' \
-    && echo '||    This is free software, and you are welcome to redistribute it    ||' \
-    && echo '||        under the GNU License v3.0 with attribution, and in its      ||' \
-    && echo '||                         unmodified form.                            ||' \
+    && echo '||     You are welcome to share and adapt it, with attribution, for    ||' \
+    && echo '||       non-commercial purposes under the CC BY-NC 4.0 licence.       ||' \
     && echo '||                                                                     ||' \
     && echo '========================================================================='

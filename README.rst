@@ -21,7 +21,7 @@ In order to reproduce the simulated and subcortical analyses, you will need the 
 
 * `gmsh <https://gmsh.info>`_
 * `Connectome Workbench <https://www.humanconnectome.org/software/get-connectome-workbench>`_
-* `Freesurfer (version 6.0.3 or higher) <https://surfer.nmr.mgh.harvard.edu/>`_
+* `Freesurfer (version 6.0.3 or higher) <https://surfer.nmr.mgh.harvard.edu/>`_, with your own `license file <https://surfer.nmr.mgh.harvard.edu/registration.html>`_
 * `Eigenstrapping, of course <https://github.com/SNG-Newy/eigenstrapping>`_
 * `parspin <https://github.com/netneurolab/markello_spatialnulls>`_
 
@@ -59,9 +59,11 @@ If you just want to re-run specific analyses, you can pass different arguments t
 * ``supp_simulations``: Run all supplementary simulated analyses and generate supplementary figures.
 * ``theory``: Run the simulations for our follow-up paper on the theory of eigenstrapping, and generate its figures and tables. This is not part of ``make all``. See `scripts/theory <scripts/theory/README.rst>`_.
 
-The results in the theory paper are also proved in Lean 4. The proofs are in `lean-pkg <lean-pkg/README.md>`_, which has its own licence (CC BY-NC 4.0). They are not needed to run the analyses.
+The results in the theory paper are also proved in Lean 4. The proofs are in `lean-pkg <lean-pkg/README.md>`_. They are not needed to run the analyses.
 
 Each of these including ``make all`` can be sped up dramatically by having access to multiple cpu threads (although it's important to note that the computational time analysis in ``supp_cortical`` is ALWAYS run with one thread even if there is more than one available).
 
+License information
+===================
 
-
+This repository is licensed under the Creative Commons Attribution-NonCommercial 4.0 International License (``CC BY-NC 4.0``). The full text is in the `LICENSE <LICENSE>`_ file. Some scripts are based on another project and stay under its license, which is in `NOTICE.md <NOTICE.md>`_.
