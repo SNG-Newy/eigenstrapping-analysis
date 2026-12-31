@@ -23,6 +23,7 @@ In order to reproduce the simulated and subcortical analyses, you will need the 
 * `Connectome Workbench <https://www.humanconnectome.org/software/get-connectome-workbench>`_
 * `Freesurfer (version 6.0.3 or higher) <https://surfer.nmr.mgh.harvard.edu/>`_
 * `Eigenstrapping, of course <https://github.com/SNG-Newy/eigenstrapping>`_
+* `parspin <https://github.com/netneurolab/markello_spatialnulls>`_
 
 Easy setup and running
 ======================
@@ -31,7 +32,7 @@ Just want to start the analyses already?
 
 .. code-block:: bash
     
-    git clone https://github.com/SNG-Newy/eigenstrapping_analysis
+    git clone https://github.com/nikitas-k/eigenstrapping_analysis
     cd eigenstrapping_analysis
     conda env create -f environment.yml
     conda activate eigenstrapping_analysis

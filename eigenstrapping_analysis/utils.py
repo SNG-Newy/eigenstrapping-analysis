@@ -39,7 +39,7 @@ def join(*args):
     """ wrapper because i'm not writing out os.path every time """
     return os.path.join(*args)
 
-def save_npy(array, path):
+def save_npy(path, array):
     """ wrapper because ditto """
     return np.save(path, array)
 
@@ -50,7 +50,7 @@ def load_npy(path):
 def get_num_threads():
     nt = 1
     try:
-        nt = os.environ['EIG_NTHREADS']
+        nt = int(os.environ['EIG_NTHREADS'])
     except KeyError as e:
         warnings.warn('Could not find environment variable EIG_NTHREADS, defaulting to single cpu thread', category=UserWarning)
     

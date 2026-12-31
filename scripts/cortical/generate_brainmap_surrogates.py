@@ -13,10 +13,15 @@ from eigenstrapping_analysis.utils import (
 from eigenstrapping import SurfaceEigenstrapping
 from neuromaps.nulls import alexander_bloch, burt2020
 
+N_MODES_MAPS = [
+    250, 500, 100, 100
+]
+
 ROOTDIR = get_rootdir()
 DATADIR = Path(ROOTDIR, 'datasets', 'cortical').resolve()
 MASKDIR = Path(DATADIR, 'masks').resolve()
-OUTDIR = Path(ROOTDIR, 'results', 'cortical', parents=True, exist_ok=True).resolve()
+OUTDIR = Path(ROOTDIR, 'results', 'cortical').resolve()
+OUTDIR.mkdir(parents=True, exist_ok=True)
 
 nsurrs = 1000
 seed = MSEED
@@ -30,7 +35,7 @@ HCP_thickness = load_npy(join(DATADIR, 'HCP_structural', 'HCP_thickness.npy'))
 HCP_myelin = load_npy(join(DATADIR, 'HCP_structural', 'HCP_myelin.npy'))
 margulies_gradient = load_npy(join(DATADIR, 'margulies2016_PC1', 'margulies_gradient01.npy'))
 
-medial_wall = get_medial(density='10k')
+medial_wall = get_medial(atlas='fsaverage')
 emodes = load_npy(join(DATADIR, 'eigenmodes', 'space-fsaverage_den-10k_hemi-lh_emodes-2500.npy'))
 evals = load_npy(join(DATADIR, 'eigenmodes', 'space-fsaverage_den-10k_hemi-lh_evals-2500.npy'))
 
@@ -53,7 +58,7 @@ del spin_nulls_all # clear memory because BIG
 # generate brainsmash surrogates
 brainsmash_nulls_all = np.empty((4, nsurrs, nverts))
 for i, map in enumerate([neurosynth, HCP_thickness, HCP_myelin, margulies_gradient]):
-    map = np.concatenate()
+    map = np.concatenate((map, np.zeros(nverts)))
     brainsmash_nulls = burt2020(
         data=map,
         atlas='fsaverage',
@@ -74,7 +79,7 @@ for i, map in enumerate([neurosynth, HCP_thickness, HCP_myelin, margulies_gradie
         data=map,
         emodes=emodes,
         evals=evals,
-        num_modes=6000,
+        num_modes=N_MODES_MAPS[i],
         seed=seed,
         resample=True,
         permute=True,
