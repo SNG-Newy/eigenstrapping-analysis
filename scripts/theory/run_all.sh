@@ -15,6 +15,9 @@ $PYTHON fig1_lattice.py
 $PYTHON fig1_adapted_modes.py
 $PYTHON fig1_dimensions.py
 
+# Section 2.4
+$PYTHON norm_bound.py
+
 # Fig. 2 and Tables 4 to 6
 $PYTHON fig2_truncation.py
 $PYTHON fig2_variogram.py

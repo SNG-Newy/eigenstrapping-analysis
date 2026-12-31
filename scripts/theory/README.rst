@@ -37,6 +37,7 @@ Script                                Output
 ``fig1_lattice.py``                   Fig. 1C and 1D, Table 3
 ``fig1_adapted_modes.py``             Fig. 1E, Table 3
 ``fig1_dimensions.py``                Fig. 1F, Table 3
+``norm_bound.py``                     bound at s = 1, Section 2.4
 ``fig2_truncation.py``                Fig. 2A, Table 4
 ``fig2_variogram.py``                 Fig. 2B
 ``fig2_metric.py``                    Fig. 2C, Table 3
