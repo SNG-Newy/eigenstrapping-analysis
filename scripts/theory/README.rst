@@ -1,12 +1,12 @@
 Simulations for the theory paper
 ================================
 
-These scripts run every simulation in our follow-up paper on the theory of eigenstrapping, draw its five figures and print its tables. They are independent of the other folders in this repository.
+These scripts run every simulation in our follow-up paper on the theory of eigenstrapping, draw its six figures and print its tables. They are independent of the other folders in this repository.
 
 Requirements
 ------------
 
-* `eigenstrapping <https://github.com/SNG-Newy/eigenstrapping>`_, installed from GitHub (this brings in ``neuromaps``, ``nibabel``, ``numpy``, ``scipy``, ``scikit-learn``, ``joblib`` and ``matplotlib``)
+* `eigenstrapping <https://github.com/SNG-Newy/eigenstrapping>`_, installed from GitHub (this brings in ``neuromaps``, ``nibabel``, ``numpy``, ``scipy``, ``scikit-learn``, ``joblib`` and ``matplotlib``). Fig. 6 needs a version with ``compare_maps_auto``.
 * `Connectome Workbench <https://www.humanconnectome.org/software/get-connectome-workbench>`_, only to check our FWHM estimate in ``fig3_truncation.py``, which skips the check if ``wb_command`` is not found
 * ``netneurotools`` and ``parspin``, only for ``fig5_timing.py old``. Version 0.2.4 of ``netneurotools`` does not import with SciPy 1.17, because it uses a function that SciPy 1.14.1 has and 1.17 does not.
 
@@ -19,11 +19,11 @@ Running
 
     make theory
 
-or run ``scripts/theory/run_all.sh``. To run one script, go to ``scripts/theory``, run ``make_modes.py`` once, and then the script. ``fig1_lattice.py``, ``fig3_variogram.py``, ``fig3_exponent.py``, ``fig3_exponent_estimated.py`` and ``fig4_larger_p.py`` also need ``make_lattice_maps.py``.
+or run ``scripts/theory/run_all.sh``. To run one script, go to ``scripts/theory``, run ``make_modes.py`` once, and then the script. ``fig1_lattice.py``, ``fig3_variogram.py``, ``fig3_exponent.py``, ``fig3_exponent_estimated.py``, ``fig4_larger_p.py`` and ``fig6_automatic.py`` also need ``make_lattice_maps.py``.
 
-Results go to ``scripts/theory/results``, or to the folder in the environment variable ``THEORY_RESULTS``. A full run needs about 9 GB of disk space, most of it for the anisotropic operators, which are saved the first time they are used. It takes a few hours on 12 cores. The slowest scripts are ``fig4_larger_p.py`` (50 minutes), ``fig4_homogeneity.py`` (30 minutes) and ``make_lattice_maps.py`` with ``fig1_lattice.py`` (20 minutes).
+Results go to ``scripts/theory/results``, or to the folder in the environment variable ``THEORY_RESULTS``. A full run needs about 9 GB of disk space, most of it for the anisotropic operators, which are saved the first time they are used. It takes a few hours on 12 cores. The slowest scripts are ``fig4_larger_p.py`` and ``fig6_automatic.py`` (50 minutes each), ``fig4_homogeneity.py`` (30 minutes) and ``make_lattice_maps.py`` with ``fig1_lattice.py`` (20 minutes).
 
-All seeds are fixed. Running times in Fig. 5 depend on the computer.
+All seeds are fixed. The signs of the modes of the anisotropic operators are arbitrary, so results that use them differ slightly each time these modes are computed. Running times in Fig. 5 depend on the computer.
 
 What each script makes
 ----------------------
@@ -33,7 +33,7 @@ Script                                Output
 ====================================  =======================================
 ``fig1_closed_form.py``               Fig. 1A, Table 3
 ``fig1_heterogeneity.py``             Fig. 1B, Table 3
-``make_lattice_maps.py``              heterogeneous maps for Figs. 1, 3 and 4
+``make_lattice_maps.py``              heterogeneous maps for Figs. 1, 3, 4 and 6
 ``fig1_lattice.py``                   Fig. 1C and 1D, Table 3
 ``fig1_adapted_modes.py``             Fig. 1E, Table 3
 ``fig1_dimensions.py``                Fig. 1F, Table 3
@@ -50,10 +50,12 @@ Script                                Output
 ``fig4_subjects.py``                  Fig. 4E, Table 8
 ``fig4_slope.py``                     Fig. 4F
 ``fig5_timing.py``                    Fig. 5
+``fig6_rule.py``                      rule of the automatic test, Section 3.12
+``fig6_automatic.py``                 Fig. 6
 ====================================  =======================================
 
-``plot_fig1.py`` to ``plot_fig5.py`` draw the figures, and ``print_tables.py`` prints Tables 3 to 8.
+``plot_fig1.py`` to ``plot_fig6.py`` draw the figures, and ``print_tables.py`` prints Tables 3 to 8.
 
-Shared code is in ``surface.py`` (modes, smoothness and truncation), ``nulls.py`` (coefficient rotation and p-values), ``operators.py`` (anisotropic and variable exponent operators and their estimators) and ``lattice.py`` (heterogeneous maps).
+Shared code is in ``surface.py`` (modes, smoothness and truncation), ``nulls.py`` (coefficient rotation and p-values), ``operators.py`` (anisotropic and variable exponent operators and their estimators), ``lattice.py`` (heterogeneous maps) and ``map_pairs.py`` (pairs of maps for Fig. 6).
 
 Fig. 5 compares two versions of the toolbox. The older one is commit ``b916302``, the last to rotate the modes themselves. ``fig5_timing.py`` passes the seed to its rotations so that both versions draw the same ones.

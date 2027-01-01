@@ -19,12 +19,12 @@ def load(name):
     return saved.item() if saved.dtype == object else saved
 
 
-def surface_files():
-    """Left pial surface and medial wall mask of fsaverage5, downloaded by neuromaps if needed"""
+def surface_files(hemisphere="L"):
+    """Pial surface and medial wall mask of fsaverage5, downloaded by neuromaps if needed"""
     from neuromaps.datasets import fetch_atlas
 
     atlas = fetch_atlas("fsaverage", "10k", verbose=0)
-    return atlas["pial"].L, atlas["medial"].L
+    return getattr(atlas["pial"], hemisphere), getattr(atlas["medial"], hemisphere)
 
 
 def gene_map_file():
