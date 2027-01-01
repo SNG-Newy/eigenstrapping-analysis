@@ -1,4 +1,4 @@
-"""Fig. 3F and Section 4.5: rescaling exponent s = 1, or s equal to the spectral slope of the map.
+"""Fig. 4F and Section 4.5: rescaling exponent s = 1, or s equal to the spectral slope of the map.
 
 The variance of the coefficients follows lambda^-a at every eigenvalue, in the first 22 groups.
 """
@@ -31,4 +31,4 @@ if __name__ == "__main__":
                 count += np.abs((unit(X) * z).sum(1)) >= r - 1e-7
             result[slope, s] = rate(count / (SURROGATES + 1))
             print(f"slope {slope}, s = {s}: FPR {result[slope, s]:.4f}", flush=True)
-    save("fig3_slope", result)
+    save("fig4_slope", result)

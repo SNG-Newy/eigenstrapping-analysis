@@ -1,4 +1,4 @@
-"""Fig. 2D and Table 6: variable-exponent operator with exponents estimated from the randomised map alone.
+"""Fig. 3D and Table 6: variable-exponent operator with exponents estimated from the randomised map alone.
 
 Estimates are rounded to a grid that does not contain the true exponents.
 """
@@ -34,4 +34,4 @@ if __name__ == "__main__":
                 round(result[noise, j], 4),
                 flush=True,
             )
-            save("fig2_exponent_estimated", result)
+            save("fig3_exponent_estimated", result)

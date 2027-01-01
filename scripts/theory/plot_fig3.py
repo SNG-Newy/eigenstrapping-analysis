@@ -1,181 +1,161 @@
-"""Fig. 3: checking the model, the larger p-value, and randomising subjects."""
+"""Fig. 3: truncation, anisotropic operators, and separating heterogeneity from association."""
 
 import numpy as np
 
-from fig3_slope import SLOPES
-from nulls import rate
 from paths import load
 from plotting import BLUE, GREEN, GREY, ORANGE, RED, finish, nominal, plt, rate_bars, rate_line, style
 
-TESTS = (
-    ("regions", "homogeneity test, 24 regions", BLUE, "s"),
-    ("halves", "homogeneity test, front v rear", GREEN, "o"),
-    ("fpr", "FPR of the map comparison", RED, "v"),
-)
 
-
-def standard_deviation(ax, result):
-    ratios = [k[1] for k in result if k[0] == "sd ratio"]
-    cells = [("homogeneous", 2.0)] + [("sd ratio", q) for q in ratios]
+def truncation(ax):
+    result = load("fig3_truncation")
     nominal(ax)
-    for name, label, colour, marker in (*TESTS, ("gated", "FPR, only if homogeneity passes", GREY, "D")):
-        p = [result[c][name] for c in cells]
-        rate_line(ax, range(len(cells)), p, 4000, marker=marker, color=colour, label=label)
-    ax.set_xticks(range(len(cells)), [1, *(f"{q:g}" for q in ratios)])
-    ax.set_yticks([0, 0.25, 0.5, 0.75, 1])
-    ax.set(
-        title="A  The check fires before the FPR moves",
-        xlabel="front:rear ratio of standard deviation",
-        ylabel="rejection rate",
-        ylim=(0, 1.62),
-    )
-    ax.legend(loc="upper left")
-
-
-def right_metric(ax, result):
-    cells = [("homogeneous", 1.5)] + [
-        (m, b) for m in ("length", "direction") for b in ("standard", "right metric")
-    ]
-    nominal(ax)
-    rate_bars(
-        ax, [(label, colour, [result[c][k] for c in cells]) for k, label, colour, _ in TESTS], 4000, 0.26
-    )
-    labels = ["homo-\ngeneous"] + [
-        f"{m}\nvaries,\n{b}" for m in ("scale", "direction") for b in ("LBO", "right metric")
-    ]
-    ax.set_xticks(range(len(cells)), labels, fontsize=6.8)
-    ax.set_yticks([0, 0.25, 0.5, 0.75, 1])
-    ax.set(title="B  It clears the right metric", ylabel="rejection rate", ylim=(0, 1.4))
-    ax.legend(loc="upper left")
-
-
-def one_right_model(ax, result):
-    short = {
-        "standard": "LBO",
-        "anisotropic": "aniso.",
-        "variable exponent": "var. exp.",
-        "estimated exponent": "est. exp.",
-    }
-    pairs = [
-        ("standard", "standard"),
-        ("anisotropic", "anisotropic"),
-        ("anisotropic", "variable exponent"),
-        ("standard", "variable exponent"),
-        ("standard", "estimated exponent"),
-        ("variable exponent", "variable exponent"),
-    ]
-    y, z = [np.array([result[side][m][0] for m in models]) for side, models in split(pairs)]
-    nominal(ax)
-    series = [
-        (label, colour, [rate(p) for p in values])
-        for label, colour, values in (
-            ("randomise y", "#c9c9c9", y),
-            ("randomise z", "#8d8d8d", z),
-            ("larger p", BLUE, np.maximum(y, z)),
-        )
-    ]
-    rate_bars(ax, series, 1500)
-    ax.set_xticks(range(len(pairs)), [f"{short[a]}\n{short[b]}" for a, b in pairs], fontsize=7)
-    ax.set(
-        title="C  Larger p: one right model is enough",
-        xlabel="model for y (top) and for z (bottom)",
-        ylabel="false positive rate",
-        ylim=(0, 0.45),
-    )
-    ax.legend(loc="upper right")
-
-
-def power(ax, result):
-    nominal(ax)
-    for model_y, model_z, label, colour, marker, line in (
-        ("standard", None, "LBO, randomise y only", RED, "v", "-"),
-        ("standard", "standard", "larger p, LBO and LBO", ORANGE, "^", "-"),
-        ("variable exponent", None, "variable exp., randomise y only", GREEN, "o", "-"),
-        ("variable exponent", "standard", "larger p, variable exp. and LBO", BLUE, "s", "-"),
-        ("estimated exponent", "estimated exponent", "larger p, both est. exp.", GREY, "D", "--"),
-    ):
-        p = [result["y"][model_y][i] for i in range(len(result["rho"]))]
-        if model_z:
-            p = [np.maximum(a, z[model_z][0]) for a, z in zip(p, result["z all"])]
-        rate_line(
-            ax, result["rho"], [rate(a) for a in p], 1500, color=colour, marker=marker, ls=line, label=label
-        )
-    ax.set(
-        title="D  What the larger p costs in power",
-        xlabel="true association, ρ",
-        ylabel="rejection rate",
-        ylim=(0, 1.05),
-    )
-    ax.legend(loc="upper left")
-
-
-def subjects(ax):
-    result = load("fig3_subjects")
-    cells = [("both maps", noise, 20, 0.0) for noise in ("rougher", "similar", "smoother")]
-    cells.append(next(k for k in result if k[0] == "one map" and k[2] == 20))
-    nominal(ax)
-    series = [
-        (label, colour, [result[c][name] for c in cells])
-        for name, label, colour in (
-            ("sign flips", "subject sign-flipping (MaxDV)", ORANGE),
-            ("eigenstrapping", "eigenstrapping (LBO)", RED),
-            ("largest p", "larger of all p", BLUE),
-        )
-    ]
-    rate_bars(ax, series, 4000)
-    labels = [f"both maps,\n{noise}\nnoise" for noise in ("rougher", "similar", "smoother")]
-    ax.set_xticks(range(4), [*labels, "one map,\nshared\nheterogeneity"], fontsize=7)
-    ax.set(
-        title="E  Subject flips and eigenstrapping, 20 subjects",
-        xlabel="which maps have a population pattern",
-        ylabel="false positive rate",
-        ylim=(0, 0.45),
-    )
-    ax.legend(loc="upper right")
-
-
-def slope(ax):
-    result = load("fig3_slope")
-    nominal(ax)
-    for exponent, label, colour, marker in (
-        (lambda a: 1.0, "s = 1 (published)", RED, "v"),
-        (lambda a: a, "s = slope of the map", GREEN, "o"),
+    for name, label, colour, marker in (
+        ("all", "all modes", GREEN, "o"),
+        ("truncated, matched", "truncated, observed r truncated too", BLUE, "s"),
+        ("truncated, adjusted", "truncated + AA", ORANGE, "^"),
+        ("truncated", "truncated", RED, "v"),
     ):
         rate_line(
             ax,
-            SLOPES,
-            [result[a, exponent(a)] for a in SLOPES],
-            20000,
-            color=colour,
+            list(result),
+            [r[name] for r in result.values()],
+            2000,
             marker=marker,
+            color=colour,
             label=label,
         )
     ax.set(
-        title="F  Matching the rescaling to the slope",
+        title="A  Homogeneous maps: truncation causes it",
         xlabel="spectral slope of the map (power ∝ λ$^{-a}$), a",
         ylabel="false positive rate",
-        ylim=(0, 0.14),
+        ylim=(0, 0.115),
     )
     ax.legend(loc="upper left")
 
 
-def split(pairs):
-    first, second = zip(*pairs)
-    return ("y", first), ("z", second)
+def variogram(ax):
+    result = load("fig3_variogram")
+    for name, label, colour, line in (
+        ("data", "data", GREY, "-"),
+        ("all", "all modes", GREEN, "-"),
+        ("all, adjusted", "all modes + AA", GREEN, "--"),
+        ("truncated", "truncated", RED, "-"),
+        ("truncated, adjusted", "truncated + AA", RED, "--"),
+    ):
+        width = 2 if name == "data" else 1.3
+        ax.plot(result["distance"], result[name], line, color=colour, label=label, lw=width)
+    ax.set(title="B  AA restores variance lost to truncation", xlabel="separation (mm)", ylabel="variogram")
+    ax.legend(loc="upper left")
+
+
+def metric(ax):
+    result = load("fig3_metric")
+    series = [
+        (label, colour, [result[pattern][name] for pattern in ("length", "direction")])
+        for name, label, colour in (
+            ("standard", "standard LBO", RED),
+            ("anisotropic", "anisotropic LBO", GREEN),
+            ("anisotropic, truncated", "anisotropic, truncated", ORANGE),
+            ("estimated", "anisotropic, G estimated from one map", BLUE),
+        )
+    ]
+    nominal(ax)
+    rate_bars(ax, series, (12000, 12000, 4000, 2000), width=0.2)
+    ax.set_xticks([0, 1], ["length scale varies\n(35 mm vs 7 mm)", "direction varies\n(4:1 elongation)"])
+    ax.set(title="C  Anisotropic LBO: scale or direction", ylabel="false positive rate", ylim=(0, 0.125))
+    ax.legend(loc="upper left")
+
+
+def exponent(ax):
+    result, estimated = load("fig3_exponent"), load("fig3_exponent_estimated")
+    cells = np.array([0, 2, 4, 6, 8])
+    delta = 0.1 + 0.2 * cells
+    nominal(ax)
+    for name, label, colour, marker in (
+        ("anisotropic", "anisotropic LBO", ORANGE, "^"),
+        ("standard", "standard LBO, all modes", RED, "v"),
+        ("standard, truncated", "standard LBO, 2×FWHM", GREY, "s"),
+        ("variable exponent", "variable-exponent operator", GREEN, "o"),
+    ):
+        p = [result["independent", j][name] for j in cells]
+        rate_line(ax, delta, p, 1500, color=colour, marker=marker, label=label)
+    rate_line(
+        ax,
+        delta[::2] + 0.04,
+        [estimated["independent", j] for j in cells[::2]],
+        1500,
+        color=BLUE,
+        marker="D",
+        mfc="w",
+        ls="--",
+        label="same, exponents estimated from one map",
+    )
+    ax.set(
+        title="D  Fig. 8 maps differ in exponent, not scale",
+        xlabel="front–rear difference in exponent, Δα",
+        ylabel="false positive rate",
+    )
+    ax.set_ylim(0, ax.get_ylim()[1] * 1.3)
+    ax.legend(loc="upper left")
+
+
+def association(moments, rates):
+    result = load("fig3_association")["length and variance"]
+    rho = np.array(list(result["moments by rho"]))
+    x, V0 = np.arange(len(rho)), result["V0"]
+    H = np.full(len(rho), result["H"] / V0)
+    A = rho**2 * (result["trace"] ** 2 + V0 + result["H"]) / V0
+
+    ax = moments
+    ax.bar(x, np.ones(len(rho)), 0.6, color="#bbb", label="autocorrelation, V₀")
+    ax.bar(x, H, 0.6, bottom=1, color=ORANGE, label="shared heterogeneity, H")
+    ax.bar(x, A, 0.6, bottom=1 + H, color=BLUE, label="association, A")
+    ratio, error, closed = np.array(list(result["moments by rho"].values())).T
+    ax.errorbar(
+        x,
+        ratio * closed / V0,
+        1.96 * error * closed / V0,
+        fmt="ko",
+        ms=3.5,
+        capsize=2,
+        label="simulated (80,000 pairs)",
+    )
+    ax.set_xticks(x, rho)
+    ax.set(
+        title="E  Two routes to a large r²", xlabel="true association, ρ", ylabel="E[T²] / V₀", ylim=(0, 3.3)
+    )
+    ax.legend(loc="upper left")
+
+    ax = rates
+    nominal(ax)
+    for name, label, colour, marker in (
+        ("standard", "standard LBO", RED, "v"),
+        ("adapted", "adapted modes", GREEN, "o"),
+        ("re-paired", "re-pairing with replicates", BLUE, "s"),
+    ):
+        rate_line(ax, rho, result["rates"][name], 4000, color=colour, marker=marker, label=label)
+    ax.annotate(
+        "shared heterogeneity\nread as association",
+        (0, result["rates"]["standard"][0]),
+        (0.012, 0.215),
+        fontsize=7.2,
+        color=RED,
+        arrowprops={"arrowstyle": "-", "color": RED, "lw": 0.7},
+    )
+    ax.set(
+        title="F  Separating the two", xlabel="true association, ρ", ylabel="rejection rate", ylim=(0, 0.36)
+    )
+    ax.legend(loc="upper left")
 
 
 if __name__ == "__main__":
     style()
-    fig, axes = plt.subplots(2, 3, figsize=(11, 6.8))
+    fig, axes = plt.subplots(2, 3, figsize=(11, 6.6))
     axes = axes.ravel()
-    homogeneity = load("fig3_homogeneity")
-    larger = load("fig3_larger_p")[8]  # largest difference in exponent
-    larger = {"rho": larger["rho"], "y": larger["y"], "z": larger["z"][0], "z all": larger["z"]}
-    standard_deviation(axes[0], homogeneity)
-    right_metric(axes[1], homogeneity)
-    one_right_model(axes[2], larger)
-    power(axes[3], larger)
-    subjects(axes[4])
-    slope(axes[5])
+    truncation(axes[0])
+    variogram(axes[1])
+    metric(axes[2])
+    exponent(axes[3])
+    association(axes[4], axes[5])
     fig.tight_layout()
     finish(fig, "fig3.png")

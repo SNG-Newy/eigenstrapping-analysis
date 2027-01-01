@@ -1,4 +1,4 @@
-"""Fig. 2D and Table 6: lattice maps whose exponent differs between front and rear.
+"""Fig. 3D and Table 6: lattice maps whose exponent differs between front and rear.
 
 Four models for the randomised map: standard operator with all modes or truncated, anisotropic
 operator with the ratio of length scales estimated from the map, and variable-exponent operator with
@@ -29,4 +29,4 @@ if __name__ == "__main__":
                 ),
             }
             print(noise, j, {k: round(x, 4) for k, x in result[noise, j].items()}, flush=True)
-            save("fig2_exponent", result)
+            save("fig3_exponent", result)

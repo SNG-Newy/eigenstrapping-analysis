@@ -1,4 +1,4 @@
-"""Fig. 5: Bartlett's formula (Corollary 2), and the exact null (Theorem 2) against a single Beta law.
+"""Fig. 2: Bartlett's formula (Corollary 2), and the exact null (Theorem 2) against a single Beta law.
 
 A, variance of the observed statistic and of the surrogates for pairs of autocorrelated series.
 B, rotations of one group of N - 1 modes, for maps without autocorrelation.
@@ -15,7 +15,7 @@ N_SERIES, PAIRS = 120, 40_000
 PARAMETERS = ((0.0, 0.0), (0.3, 0.5), (0.6, 0.6), (0.8, 0.7), (0.9, 0.9))
 ROTATIONS = 400_000
 N_WHITE = 12
-DEGREES, SLOPES = np.arange(1, 31), (1.5, 3.0)
+DEGREES, SLOPES, SWEEP = np.arange(1, 31), (1.5, 3.0), np.arange(61) / 10
 
 
 # ---------------------------------------------------------------- A, series
@@ -99,6 +99,21 @@ def single_beta(n_eff):
     return beta((n_eff - 1) / 2, (n_eff - 1) / 2)
 
 
+def sphere(slope):
+    """Share of power and size of each group on the sphere, and the effective sample size"""
+    size = 2 * DEGREES + 1
+    power = size * (DEGREES * (DEGREES + 1.0)) ** -slope
+    power /= power.sum()
+    return power, size, 1 / (power**2 / size).sum()
+
+
+def rejection_rate(slope):
+    """Two-sided 5% cut-off of the single Beta law, and how often the exact null exceeds it"""
+    power, size, n_eff = sphere(slope)
+    cut = 2 * single_beta(n_eff).ppf(0.975) - 1
+    return cut, 1 - exact_null([cut], power, size)[1][0]
+
+
 if __name__ == "__main__":
     rng = np.random.default_rng(51)
     modes, groups = fourier_modes()
@@ -116,21 +131,20 @@ if __name__ == "__main__":
     white = rotated(rng, [1.0], [N_WHITE - 1])
 
     x, smooth = np.linspace(-1, 1, 801), {}
-    size = 2 * DEGREES + 1
     for slope in SLOPES:
-        power = size * (DEGREES * (DEGREES + 1.0)) ** -slope
-        power /= power.sum()
-        n_eff = 1 / (power**2 / size).sum()
-        r, law = rotated(rng, power, size), single_beta(n_eff)
-        cut = 2 * law.ppf(0.975) - 1
+        power, size, n_eff = sphere(slope)
+        r, (cut, rate) = rotated(rng, power, size), rejection_rate(slope)
         smooth[slope] = {
             "surrogates": r,
             "n_eff": n_eff,
             "x": x,
             "exact": exact_null(x, power, size)[0],
-            "single": law.pdf((1 + x) / 2) / 2,
-            "rate_exact": 1 - exact_null([cut], power, size)[1][0],
+            "single": single_beta(n_eff).pdf((1 + x) / 2) / 2,
+            "rate_exact": rate,
             "rate_surrogates": (np.abs(r) > cut).mean(),
         }
         print(slope, {k: float(s) for k, s in smooth[slope].items() if np.ndim(s) == 0}, flush=True)
-    save("fig5_bartlett", {"series": rows, "white": white, "smooth": smooth})
+
+    sweep = np.array([rejection_rate(slope)[1] for slope in SWEEP])
+    print(f"{len(SWEEP)} slopes, {SWEEP[0]:g} to {SWEEP[-1]:g}: rate {sweep.min():.4f} to {sweep.max():.4f}")
+    save("fig2_bartlett", {"series": rows, "white": white, "smooth": smooth, "sweep": sweep})

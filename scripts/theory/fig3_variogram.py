@@ -1,4 +1,4 @@
-"""Fig. 2B: variograms of surrogates with all modes or truncated, before and after amplitude adjustment.
+"""Fig. 3B: variograms of surrogates with all modes or truncated, before and after amplitude adjustment.
 
 Averages over 40 uniform lattice fields (exponent 1.8) and 25 surrogates of each.
 """
@@ -56,4 +56,4 @@ if __name__ == "__main__":
     for name, x in result.items():
         print(f"{name:20s} mean absolute error {np.abs(x - result['data']).mean():.3f}")
     result["distance"] = np.bincount(which, distance, N_BINS) / np.bincount(which)
-    save("fig2_variogram", result)
+    save("fig3_variogram", result)

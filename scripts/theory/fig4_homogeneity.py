@@ -1,4 +1,4 @@
-"""Fig. 3A, 3B and Table 7: rejection rates of the homogeneity test (Corollary 5) and of the gated test."""
+"""Fig. 4A, 4B and Table 7: rejection rates of the homogeneity test (Corollary 5) and of the gated test."""
 
 import numpy as np
 
@@ -40,4 +40,4 @@ if __name__ == "__main__":
         Y, Z = ((rng.standard_normal((PAIRS, len(mu))) / (1 + mu)) @ Phi.T for _ in range(2))
         run((name, "standard"), Y, Z, seed=5)
         run((name, "right metric"), Y, Z, seed=6, basis=Basis(Phi, mu, m))
-    save("fig3_homogeneity", result)
+    save("fig4_homogeneity", result)

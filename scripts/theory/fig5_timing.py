@@ -1,9 +1,9 @@
-"""Fig. 4: surrogates and running time of the toolbox, before and after coefficients were rotated.
+"""Fig. 5: surrogates and running time of the toolbox, before and after coefficients were rotated.
 
 Run once with each version of the toolbox on the Python path, and say which it is:
 
-    python fig4_timing.py new
-    PYTHONPATH=/path/to/old/eigenstrapping python fig4_timing.py old
+    python fig5_timing.py new
+    PYTHONPATH=/path/to/old/eigenstrapping python fig5_timing.py old
 
 The last version of the toolbox that rotated the modes is commit b916302.
 """
@@ -59,4 +59,4 @@ if __name__ == "__main__":
             runs.append(time.perf_counter() - start)
         seconds.append(np.median(runs))
         print(f"{n_modes} modes: {seconds[-1]:.2f} s", flush=True)
-    np.savez(RESULTS / f"fig4_{version}.npz", modes=MODES, seconds=seconds, **out)
+    np.savez(RESULTS / f"fig5_{version}.npz", modes=MODES, seconds=seconds, **out)

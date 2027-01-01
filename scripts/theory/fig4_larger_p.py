@@ -1,4 +1,4 @@
-"""Fig. 3C, 3D and Section 4.6: randomise each map in turn and take the larger p-value (Theorem 11).
+"""Fig. 4C, 4D and Section 4.6: randomise each map in turn and take the larger p-value (Theorem 11).
 
 Lattice maps with the same noise in both halves. Each map is modelled with the standard operator, the
 anisotropic operator, or the variable-exponent operator with true or estimated exponents, and each
@@ -66,6 +66,6 @@ if __name__ == "__main__":
             "y": models(j, Y, Zs, 1000 * c),
             "z": [models(j, Z, [Y], 1000 * c + 500 + 10 * i) for i, Z in enumerate(Zs)],
         }
-        save("fig3_larger_p", result)
+        save("fig4_larger_p", result)
         for name, p in result[j]["y"].items():
             print(j, name, {k: round(rate(x), 3) for k, x in p.items()}, flush=True)

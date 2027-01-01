@@ -1,122 +1,181 @@
-"""Fig. 4: rotating the coefficients gives the same surrogates as rotating the modes, in less time."""
+"""Fig. 4: checking the model, the larger p-value, and randomising subjects."""
 
 import numpy as np
-from matplotlib.collections import PolyCollection
 
-from paths import RESULTS
-from plotting import finish, plt, style
-from surface import f, v
+from fig4_slope import SLOPES
+from nulls import rate
+from paths import load
+from plotting import BLUE, GREEN, GREY, ORANGE, RED, finish, nominal, plt, rate_bars, rate_line, style
 
-BLUE, ORANGE = "#2f6db5", "#d9822b"
-OLD, NEW = "old: modes rotated", "new: coefficients rotated"
-
-
-def lateral_faces():
-    """Triangles facing the viewer in the left lateral view, farthest first"""
-    normal = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])
-    outward = np.sign(np.sum(normal * (v[f].mean(1) - v.mean(0))))
-    visible = f[outward * normal[:, 0] < 0]
-    return visible[np.argsort(-v[visible][:, :, 0].mean(1))]
+TESTS = (
+    ("regions", "homogeneity test, 24 regions", BLUE, "s"),
+    ("halves", "homogeneity test, front v rear", GREEN, "o"),
+    ("fpr", "FPR of the map comparison", RED, "v"),
+)
 
 
-def duration(seconds):
-    if seconds < 100:
-        return f"{seconds:.1f} s" if seconds < 10 else f"{seconds:.0f} s"
-    return f"{seconds / 60:.1f} min"
+def standard_deviation(ax, result):
+    ratios = [k[1] for k in result if k[0] == "sd ratio"]
+    cells = [("homogeneous", 2.0)] + [("sd ratio", q) for q in ratios]
+    nominal(ax)
+    for name, label, colour, marker in (*TESTS, ("gated", "FPR, only if homogeneity passes", GREY, "D")):
+        p = [result[c][name] for c in cells]
+        rate_line(ax, range(len(cells)), p, 4000, marker=marker, color=colour, label=label)
+    ax.set_xticks(range(len(cells)), [1, *(f"{q:g}" for q in ratios)])
+    ax.set_yticks([0, 0.25, 0.5, 0.75, 1])
+    ax.set(
+        title="A  The check fires before the FPR moves",
+        xlabel="front:rear ratio of standard deviation",
+        ylabel="rejection rate",
+        ylim=(0, 1.62),
+    )
+    ax.legend(loc="upper left")
 
 
-def surface_map(ax, faces, x, limit, title):
-    corners = np.stack([-v[faces][:, :, 1], v[faces][:, :, 2]], -1)
-    ax.add_collection(
-        PolyCollection(
-            corners,
-            array=x[faces].mean(1),
-            cmap="RdBu_r",
-            clim=(-limit, limit),
-            edgecolors="face",
-            lw=0.2,
-            rasterized=True,
+def right_metric(ax, result):
+    cells = [("homogeneous", 1.5)] + [
+        (m, b) for m in ("length", "direction") for b in ("standard", "right metric")
+    ]
+    nominal(ax)
+    rate_bars(
+        ax, [(label, colour, [result[c][k] for c in cells]) for k, label, colour, _ in TESTS], 4000, 0.26
+    )
+    labels = ["homo-\ngeneous"] + [
+        f"{m}\nvaries,\n{b}" for m in ("scale", "direction") for b in ("LBO", "right metric")
+    ]
+    ax.set_xticks(range(len(cells)), labels, fontsize=6.8)
+    ax.set_yticks([0, 0.25, 0.5, 0.75, 1])
+    ax.set(title="B  It clears the right metric", ylabel="rejection rate", ylim=(0, 1.4))
+    ax.legend(loc="upper left")
+
+
+def one_right_model(ax, result):
+    short = {
+        "standard": "LBO",
+        "anisotropic": "aniso.",
+        "variable exponent": "var. exp.",
+        "estimated exponent": "est. exp.",
+    }
+    pairs = [
+        ("standard", "standard"),
+        ("anisotropic", "anisotropic"),
+        ("anisotropic", "variable exponent"),
+        ("standard", "variable exponent"),
+        ("standard", "estimated exponent"),
+        ("variable exponent", "variable exponent"),
+    ]
+    y, z = [np.array([result[side][m][0] for m in models]) for side, models in split(pairs)]
+    nominal(ax)
+    series = [
+        (label, colour, [rate(p) for p in values])
+        for label, colour, values in (
+            ("randomise y", "#c9c9c9", y),
+            ("randomise z", "#8d8d8d", z),
+            ("larger p", BLUE, np.maximum(y, z)),
         )
-    )
-    ax.autoscale()
-    ax.set_aspect("equal")
-    ax.axis("off")
-    ax.set_title(title)
-
-
-def same_values(ax, old, new):
-    a, b = old["surrogates"].ravel(), new["surrogates"].ravel()
-    ax.plot(a, b, ".", ms=2, color=BLUE, rasterized=True)
+    ]
+    rate_bars(ax, series, 1500)
+    ax.set_xticks(range(len(pairs)), [f"{short[a]}\n{short[b]}" for a, b in pairs], fontsize=7)
     ax.set(
-        title="D  Same value at every vertex",
-        xlabel="surrogate value, old method",
-        ylabel="surrogate value, new method",
+        title="C  Larger p: one right model is enough",
+        xlabel="model for y (top) and for z (bottom)",
+        ylabel="false positive rate",
+        ylim=(0, 0.45),
     )
-    largest = np.abs(a - b).max()
-    print(f"largest difference {largest:.1e}, on values of up to {np.abs(a).max():.0f}")
-    print(f"after amplitude adjustment {np.abs(old['adjusted'] - new['adjusted']).max():.1e}")
-    digit, power = f"{largest:.0e}".split("e")
-    ax.text(0.05, 0.88, rf"largest difference ${digit}\times10^{{{int(power)}}}$", transform=ax.transAxes)
+    ax.legend(loc="upper right")
 
 
-def null_distributions(ax, old, new):
-    for result, colour, label in ((old, ORANGE, OLD), (new, BLUE, NEW)):
-        ax.hist(result["null"], np.linspace(-1, 1, 41), histtype="step", color=colour, lw=1.4, label=label)
+def power(ax, result):
+    nominal(ax)
+    for model_y, model_z, label, colour, marker, line in (
+        ("standard", None, "LBO, randomise y only", RED, "v", "-"),
+        ("standard", "standard", "larger p, LBO and LBO", ORANGE, "^", "-"),
+        ("variable exponent", None, "variable exp., randomise y only", GREEN, "o", "-"),
+        ("variable exponent", "standard", "larger p, variable exp. and LBO", BLUE, "s", "-"),
+        ("estimated exponent", "estimated exponent", "larger p, both est. exp.", GREY, "D", "--"),
+    ):
+        p = [result["y"][model_y][i] for i in range(len(result["rho"]))]
+        if model_z:
+            p = [np.maximum(a, z[model_z][0]) for a, z in zip(p, result["z all"])]
+        rate_line(
+            ax, result["rho"], [rate(a) for a in p], 1500, color=colour, marker=marker, ls=line, label=label
+        )
     ax.set(
-        title="E  Same null distribution",
-        xlabel="correlation with a second map",
-        ylabel="surrogates out of 1,000",
+        title="D  What the larger p costs in power",
+        xlabel="true association, ρ",
+        ylabel="rejection rate",
+        ylim=(0, 1.05),
     )
-    ax.set_ylim(0, ax.get_ylim()[1] * 1.3)
-    ax.legend(loc="upper left", fontsize=7.5)
+    ax.legend(loc="upper left")
 
 
-def running_time(ax, old, new):
-    modes = old["modes"]
-    for result, colour, label, offset in ((old, ORANGE, OLD, 8), (new, BLUE, NEW, -13)):
-        ax.loglog(modes, result["seconds"], "o-", color=colour, label=label, ms=4.5, lw=1.4)
-        for n, s in zip(modes, result["seconds"]):
-            shift = (-6 if offset > 0 and n == 1224 else 0, offset)
-            ax.annotate(
-                duration(s),
-                (n, s),
-                shift,
-                textcoords="offset points",
-                ha="center",
-                fontsize=7.5,
-                color=colour,
-            )
-    ax.set_xticks(modes, [f"{n:,}" for n in modes])
-    ax.set_yticks([1, 10, 60, 600], ["1 s", "10 s", "1 min", "10 min"])
-    ax.minorticks_off()
+def subjects(ax):
+    result = load("fig4_subjects")
+    cells = [("both maps", noise, 20, 0.0) for noise in ("rougher", "similar", "smoother")]
+    cells.append(next(k for k in result if k[0] == "one map" and k[2] == 20))
+    nominal(ax)
+    series = [
+        (label, colour, [result[c][name] for c in cells])
+        for name, label, colour in (
+            ("sign flips", "subject sign-flipping (MaxDV)", ORANGE),
+            ("eigenstrapping", "eigenstrapping (LBO)", RED),
+            ("largest p", "larger of all p", BLUE),
+        )
+    ]
+    rate_bars(ax, series, 4000)
+    labels = [f"both maps,\n{noise}\nnoise" for noise in ("rougher", "similar", "smoother")]
+    ax.set_xticks(range(4), [*labels, "one map,\nshared\nheterogeneity"], fontsize=7)
     ax.set(
-        title="F  Time to make 1,000 surrogates",
-        xlabel="number of modes",
-        ylabel="time (log scale)",
-        ylim=(0.5, 2500),
-        xlim=(75, 3300),
+        title="E  Subject flips and eigenstrapping, 20 subjects",
+        xlabel="which maps have a population pattern",
+        ylabel="false positive rate",
+        ylim=(0, 0.45),
     )
-    ax.legend(loc="upper left", fontsize=7.5)
-    for n, a, b in zip(modes, old["seconds"], new["seconds"]):
-        print(f"{n} modes: old {a:.2f} s, new {b:.2f} s, ratio {a / b:.1f}")
+    ax.legend(loc="upper right")
+
+
+def slope(ax):
+    result = load("fig4_slope")
+    nominal(ax)
+    for exponent, label, colour, marker in (
+        (lambda a: 1.0, "s = 1 (published)", RED, "v"),
+        (lambda a: a, "s = slope of the map", GREEN, "o"),
+    ):
+        rate_line(
+            ax,
+            SLOPES,
+            [result[a, exponent(a)] for a in SLOPES],
+            20000,
+            color=colour,
+            marker=marker,
+            label=label,
+        )
+    ax.set(
+        title="F  Matching the rescaling to the slope",
+        xlabel="spectral slope of the map (power ∝ λ$^{-a}$), a",
+        ylabel="false positive rate",
+        ylim=(0, 0.14),
+    )
+    ax.legend(loc="upper left")
+
+
+def split(pairs):
+    first, second = zip(*pairs)
+    return ("y", first), ("z", second)
 
 
 if __name__ == "__main__":
     style()
-    old, new = (np.load(RESULTS / f"fig4_{version}.npz") for version in ("old", "new"))
-    fig = plt.figure(figsize=(10, 6.5))
-    top = fig.add_gridspec(1, 3, left=0.02, right=0.98, top=0.94, bottom=0.57, wspace=0.02)
-    bottom = fig.add_gridspec(1, 3, left=0.065, right=0.985, top=0.46, bottom=0.085, wspace=0.27)
-    faces, limit = lateral_faces(), 0.7 * np.abs(old["x"]).max()
-    for i, (x, title) in enumerate(
-        (
-            (old["x"], "A  Original map"),
-            (old["adjusted"][0], "B  Surrogate, old method"),
-            (new["adjusted"][0], "C  Surrogate, new method, same rotations"),
-        )
-    ):
-        surface_map(fig.add_subplot(top[i]), faces, x, limit, title)
-    same_values(fig.add_subplot(bottom[0]), old, new)
-    null_distributions(fig.add_subplot(bottom[1]), old, new)
-    running_time(fig.add_subplot(bottom[2]), old, new)
-    finish(fig, "fig4.png", dpi=220)
+    fig, axes = plt.subplots(2, 3, figsize=(11, 6.8))
+    axes = axes.ravel()
+    homogeneity = load("fig4_homogeneity")
+    larger = load("fig4_larger_p")[8]  # largest difference in exponent
+    larger = {"rho": larger["rho"], "y": larger["y"], "z": larger["z"][0], "z all": larger["z"]}
+    standard_deviation(axes[0], homogeneity)
+    right_metric(axes[1], homogeneity)
+    one_right_model(axes[2], larger)
+    power(axes[3], larger)
+    subjects(axes[4])
+    slope(axes[5])
+    fig.tight_layout()
+    finish(fig, "fig4.png")

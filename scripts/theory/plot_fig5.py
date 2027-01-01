@@ -1,91 +1,122 @@
-"""Fig. 5: Bartlett's formula, and the exact null against a single Beta law."""
+"""Fig. 5: rotating the coefficients gives the same surrogates as rotating the modes, in less time."""
 
 import numpy as np
-from matplotlib.lines import Line2D
-from matplotlib.patches import Patch
-from scipy.stats import beta, t
+from matplotlib.collections import PolyCollection
 
-from fig5_bartlett import N_WHITE
-from paths import load
+from paths import RESULTS
 from plotting import finish, plt, style
+from surface import f, v
 
-BLUE, ORANGE, GREY = "#1f6fb2", "#d9681d", "#444"
+BLUE, ORANGE = "#2f6db5", "#d9822b"
+OLD, NEW = "old: modes rotated", "new: coefficients rotated"
 
 
-def variances(ax, rows):
-    limits = [0.007, 0.1]
-    ax.plot(limits, limits, color="0.7", lw=1, zorder=0)
-    for periodic, name, colour, marker in (
-        (True, "homogeneous", BLUE, "o"),
-        (False, "not homogeneous", ORANGE, "^"),
-    ):
-        x, observed, surrogates = (
-            [row[k] for row in rows if row["periodic"] == periodic]
-            for k in ("bartlett", "observed", "surrogates")
+def lateral_faces():
+    """Triangles facing the viewer in the left lateral view, farthest first"""
+    normal = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])
+    outward = np.sign(np.sum(normal * (v[f].mean(1) - v.mean(0))))
+    visible = f[outward * normal[:, 0] < 0]
+    return visible[np.argsort(-v[visible][:, :, 0].mean(1))]
+
+
+def duration(seconds):
+    if seconds < 100:
+        return f"{seconds:.1f} s" if seconds < 10 else f"{seconds:.0f} s"
+    return f"{seconds / 60:.1f} min"
+
+
+def surface_map(ax, faces, x, limit, title):
+    corners = np.stack([-v[faces][:, :, 1], v[faces][:, :, 2]], -1)
+    ax.add_collection(
+        PolyCollection(
+            corners,
+            array=x[faces].mean(1),
+            cmap="RdBu_r",
+            clim=(-limit, limit),
+            edgecolors="face",
+            lw=0.2,
+            rasterized=True,
         )
-        ax.plot(x, observed, marker, mfc="none", mec=GREY, ms=9, label=f"simulated, {name}")
-        ax.plot(x, surrogates, marker, color=colour, ms=5, label=f"surrogates, {name}")
-    ticks = [0.01, 0.02, 0.05, 0.1]
-    ax.set(
-        title="A  Variance under the null hypothesis",
-        xlabel="variance from Bartlett’s formula",
-        ylabel="variance",
-        xscale="log",
-        yscale="log",
-        xlim=limits,
-        ylim=limits,
     )
-    ax.set_xticks(ticks, ticks)
-    ax.set_yticks(ticks, ticks)
+    ax.autoscale()
+    ax.set_aspect("equal")
+    ax.axis("off")
+    ax.set_title(title)
+
+
+def same_values(ax, old, new):
+    a, b = old["surrogates"].ravel(), new["surrogates"].ravel()
+    ax.plot(a, b, ".", ms=2, color=BLUE, rasterized=True)
+    ax.set(
+        title="D  Same value at every vertex",
+        xlabel="surrogate value, old method",
+        ylabel="surrogate value, new method",
+    )
+    largest = np.abs(a - b).max()
+    print(f"largest difference {largest:.1e}, on values of up to {np.abs(a).max():.0f}")
+    print(f"after amplitude adjustment {np.abs(old['adjusted'] - new['adjusted']).max():.1e}")
+    digit, power = f"{largest:.0e}".split("e")
+    ax.text(0.05, 0.88, rf"largest difference ${digit}\times10^{{{int(power)}}}$", transform=ax.transAxes)
+
+
+def null_distributions(ax, old, new):
+    for result, colour, label in ((old, ORANGE, OLD), (new, BLUE, NEW)):
+        ax.hist(result["null"], np.linspace(-1, 1, 41), histtype="step", color=colour, lw=1.4, label=label)
+    ax.set(
+        title="E  Same null distribution",
+        xlabel="correlation with a second map",
+        ylabel="surrogates out of 1,000",
+    )
+    ax.set_ylim(0, ax.get_ylim()[1] * 1.3)
+    ax.legend(loc="upper left", fontsize=7.5)
+
+
+def running_time(ax, old, new):
+    modes = old["modes"]
+    for result, colour, label, offset in ((old, ORANGE, OLD, 8), (new, BLUE, NEW, -13)):
+        ax.loglog(modes, result["seconds"], "o-", color=colour, label=label, ms=4.5, lw=1.4)
+        for n, s in zip(modes, result["seconds"]):
+            shift = (-6 if offset > 0 and n == 1224 else 0, offset)
+            ax.annotate(
+                duration(s),
+                (n, s),
+                shift,
+                textcoords="offset points",
+                ha="center",
+                fontsize=7.5,
+                color=colour,
+            )
+    ax.set_xticks(modes, [f"{n:,}" for n in modes])
+    ax.set_yticks([1, 10, 60, 600], ["1 s", "10 s", "1 min", "10 min"])
     ax.minorticks_off()
-    ax.legend(loc="upper left")
-
-
-def no_autocorrelation(ax, r):
-    x, df = np.linspace(-0.999, 0.999, 600), N_WHITE - 2
-    from_t = t.pdf(x * np.sqrt(df / (1 - x**2)), df) * np.sqrt(df) * (1 - x**2) ** -1.5
-    ax.hist(r, 90, (-1, 1), density=True, color=BLUE, alpha=0.3, label="rotated surrogates")
-    ax.plot(x, beta.pdf((1 + x) / 2, df / 2, df / 2) / 2, color=BLUE, lw=3, label="Beta law (Theorem 2)")
-    ax.plot(x, from_t, "--", color="k", lw=1.2, label=f"$t$ test, {df} degrees of freedom")
     ax.set(
-        title=f"B  No autocorrelation, N = {N_WHITE}",
-        xlabel="correlation with surrogate, r′",
-        ylabel="density",
-        ylim=(0, 1.75),
-        xticks=[-1, -0.5, 0, 0.5, 1],
+        title="F  Time to make 1,000 surrogates",
+        xlabel="number of modes",
+        ylabel="time (log scale)",
+        ylim=(0.5, 2500),
+        xlim=(75, 3300),
     )
-    ax.legend(loc="upper right")
-
-
-def autocorrelation(ax, result):
-    fills = []
-    for (slope, law), colour in zip(result.items(), (BLUE, ORANGE)):
-        ax.hist(law["surrogates"], 90, (-1, 1), density=True, color=colour, alpha=0.3)
-        ax.plot(law["x"], law["exact"], color=colour, lw=1.8)
-        ax.plot(law["x"], law["single"], "--", color=colour, lw=1.3)
-        fills.append(Patch(color=colour, alpha=0.6, lw=0, label=f"$a$ = {slope:g}"))
-    styles = [
-        Patch(color=GREY, alpha=0.3, lw=0, label="rotated surrogates"),
-        Line2D([], [], color=GREY, lw=1.8, label="exact sum (Theorem 2)"),
-        Line2D([], [], color=GREY, lw=1.3, ls="--", label="single Beta law"),
-    ]
-    ax.set(
-        title="C  Autocorrelated maps on a sphere",
-        xlabel="correlation with surrogate, r′",
-        ylabel="density",
-        ylim=(0, 1.75),
-        xticks=[-1, -0.5, 0, 0.5, 1],
-    )
-    ax.add_artist(ax.legend(handles=fills, loc="upper left"))
-    ax.legend(handles=styles, loc="upper right")
+    ax.legend(loc="upper left", fontsize=7.5)
+    for n, a, b in zip(modes, old["seconds"], new["seconds"]):
+        print(f"{n} modes: old {a:.2f} s, new {b:.2f} s, ratio {a / b:.1f}")
 
 
 if __name__ == "__main__":
     style()
-    result = load("fig5_bartlett")
-    fig, axes = plt.subplots(1, 3, figsize=(10, 3.5))
-    variances(axes[0], result["series"])
-    no_autocorrelation(axes[1], result["white"])
-    autocorrelation(axes[2], result["smooth"])
-    fig.tight_layout()
+    old, new = (np.load(RESULTS / f"fig5_{version}.npz") for version in ("old", "new"))
+    fig = plt.figure(figsize=(10, 6.5))
+    top = fig.add_gridspec(1, 3, left=0.02, right=0.98, top=0.94, bottom=0.57, wspace=0.02)
+    bottom = fig.add_gridspec(1, 3, left=0.065, right=0.985, top=0.46, bottom=0.085, wspace=0.27)
+    faces, limit = lateral_faces(), 0.7 * np.abs(old["x"]).max()
+    for i, (x, title) in enumerate(
+        (
+            (old["x"], "A  Original map"),
+            (old["adjusted"][0], "B  Surrogate, old method"),
+            (new["adjusted"][0], "C  Surrogate, new method, same rotations"),
+        )
+    ):
+        surface_map(fig.add_subplot(top[i]), faces, x, limit, title)
+    same_values(fig.add_subplot(bottom[0]), old, new)
+    null_distributions(fig.add_subplot(bottom[1]), old, new)
+    running_time(fig.add_subplot(bottom[2]), old, new)
     finish(fig, "fig5.png", dpi=220)

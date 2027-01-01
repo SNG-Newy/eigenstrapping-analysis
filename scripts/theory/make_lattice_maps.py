@@ -1,7 +1,7 @@
 """Simulate the heterogeneous lattice maps: 1,500 pairs, twice, with different seeds.
 
 lattice_coefficients.npy : projected onto the modes, at all nine steps, for Fig. 1C and 1D
-lattice_maps.npy         : sampled at the vertices, at five steps, for Figs. 2B, 2D and 3C, 3D
+lattice_maps.npy         : sampled at the vertices, at five steps, for Figs. 3B, 3D and 4C, 4D
 
 Both have the axes pair, noise (independent, same), map of the pair, step, and mode or vertex. The
 last step is the uniform field. Needs 2 GB of disk space.
