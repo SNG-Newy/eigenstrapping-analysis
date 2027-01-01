@@ -22,10 +22,11 @@ A map with this property is called *homogeneous*. Normality, a spherical surface
 | Theorem 2: closed form of the null, its mean, variance and characteristic function | `null_law`, `null_mean`, `null_variance`, `null_variance_corr`, `charFun_null`, `charFun_null_bessel` | `Beta`, `Variance`, `Corollaries` |
 | Corollary 1: either map can be randomised, and the test is valid if either is homogeneous | `inner_rotate_left`, `same_null`, `either_map_exact`, `corr_same_null`, `corr_either_map_exact`, `either_map_size` | `Rotations`, `Corollaries`, `Size` |
 | Theorem 3: variance gap from shared heterogeneity, its bound, and the case of one homogeneous map | `variance_gap`, `variance_gap_sq_le`, `variance_gap_eq_zero` | `Variance` |
+| Corollary 2: Bartlett's formula gives the variance of the observed statistic, and the mean variance of the surrogates if either map is homogeneous | `observed_mean_eq_zero`, `bartlett`, `bartlett_gap`, `bartlett_homogeneous`, `bartlett_stationary` | `Bartlett` |
 | Theorem 4: the false positive rate has no first-order term in heterogeneity | `second_order_onset`, `onset_isBigO` | `Onset` |
 | Section 2.6: size of the eigengroups on spheres of dimension 1, 2 and 3, and the spread of eigenvalues within a group in any dimension | `groupSize_one`, `groupSize_two`, `groupSize_three`, `spread_le` | `Operators` |
 | Theorem 5 and equation (2): how truncation widens the null, and the heterogeneity this covers | `truncation_ratio`, `one_le_truncation_ratio`, `truncation_margin`, `truncation_covers` | `Corollaries`, `Variance` |
-| Corollary 2: exact in the modes of the map's own operator | `gaussian_homogeneous`, `adapted_modes_exact` | `Rotations` |
+| Corollary 3: exact in the modes of the map's own operator | `gaussian_homogeneous`, `adapted_modes_exact` | `Rotations` |
 | Theorem 6: autocorrelation, shared heterogeneity and association | `mean_decomposition`, `second_decomposition`, `surrogate_decomposition`, `isserlis` | `Association`, `Isserlis` |
 | Equation (4): the association that shared heterogeneity can imitate | `association_size`, `confusion` | `Separation` |
 | Theorem 7: one pair of maps cannot separate association from shared heterogeneity | `one_pair` | `OnePair` |
@@ -34,12 +35,12 @@ A map with this property is called *homogeneous*. Normality, a spherical surface
 | Theorem 9: what replicates identify, and re-pairing is exact | `replicate_mean`, `replicate_second`, `replicates_exact` | `Separation`, `Exactness` |
 | Equation (5): how much shared heterogeneity a result can withstand | `robust_iff` | `Separation` |
 | Section 2.9: a conformal metric changes only the mass, and overall scale has no effect | `stiffness_conformal`, `stiffness_scale`, `mass_scale`, `resample_scale` | `Operators` |
-| Corollary 3: exact, or closer to exact, in the modes of another metric | `metric_modes_exact`, `metric_modes_gap` | `Corollaries` |
+| Corollary 4: exact, or closer to exact, in the modes of another metric | `metric_modes_exact`, `metric_modes_gap` | `Corollaries` |
 | Theorem 10: a metric cannot change the spectral exponent from place to place | `hasExponent_symbol`, `spectral_exponent_unique` | `Operators` |
 | Proposition 3: amplitude adjustment | `remap_exact`, `remap_perm`, `remap_moments` | `Corollaries` |
 | Section 2.10: the rescaling exponent | `rescaling_exponent`, `rescaling_exponent_iff` | `Operators` |
 | Proposition 4: which covariance a surrogate method must reproduce | `surrogate_gap`, `surrogate_gap_eq_zero_iff` | `Comparison` |
-| Corollary 4: the homogeneity test | `exact_of_homogeneous'` | `Exactness` |
+| Corollary 5: the homogeneity test | `exact_of_homogeneous'` | `Exactness` |
 | Proposition 5: rejection averages at most α over the rotated versions of any map | `average_power_le` | `Exactness` |
 | Gate: an extra condition for rejection never raises the false positive rate | `gate` | `Exactness` |
 | Theorem 11: the largest p-value is valid if any one model is right | `max_exact`, `max_exact_family` | `Exactness`, `Corollaries` |
@@ -88,6 +89,7 @@ Foundations:
 The null distribution:
 
 - `Variance.lean`: variance of the null, shared heterogeneity and truncation
+- `Bartlett.lean`: Bartlett's formula, as a sum over pairs of locations
 - `Beta.lean`: the null in closed form
 
 Association and heterogeneity:

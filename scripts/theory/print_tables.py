@@ -33,7 +33,7 @@ def table3():
     print(f"Thm 5     null variance ratio {min(observed):.2f} to {max(observed):.2f}, ", end="")
     print(f"1/F_L {min(bound):.2f} to {max(bound):.2f}")
     a = load("fig1_adapted_modes")
-    print(f"Cor. 2    standard modes {a['standard']:.3f}, adapted modes {a[1.0]:.3f}")
+    print(f"Cor. 3    standard modes {a['standard']:.3f}, adapted modes {a[1.0]:.3f}")
     d = load("fig1_dimensions")
     for name in ("both homogeneous", "one heterogeneous", "both heterogeneous"):
         print(f"Boxes     {name}", " ".join(f"{d[n, name]:.3f}" for n in (1, 2, 3, 4)))
@@ -42,7 +42,7 @@ def table3():
     print(f"Thm 6     simulated/closed form {min(ratio):.3f} to {max(ratio):.3f}, SE {max(error):.3f}")
     m = load("fig2_metric")
     for name in ("length", "direction"):
-        print(f"Cor. 3    {name} varies: ", ", ".join(f"{k} {x:.3f}" for k, x in m[name].items()))
+        print(f"Cor. 4    {name} varies: ", ", ".join(f"{k} {x:.3f}" for k, x in m[name].items()))
 
 
 def table4():

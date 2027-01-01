@@ -1,4 +1,4 @@
-"""Fig. 3A, 3B and Table 7: rejection rates of the homogeneity test (Corollary 4) and of the gated test."""
+"""Fig. 3A, 3B and Table 7: rejection rates of the homogeneity test (Corollary 5) and of the gated test."""
 
 import numpy as np
 

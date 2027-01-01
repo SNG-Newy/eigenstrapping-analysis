@@ -6,7 +6,7 @@ import EigenstrappingTheory.Variance
 * `same_null`, `either_map_exact` : Corollary 1. Rotating either map gives the same null, so the
   test is exact if either map is homogeneous.
 * `power_ratio_ge` : the lower bound in Proposition 1.
-* `metric_modes_exact`, `metric_modes_gap` : Corollary 3, with equal eigenvalues within groups and
+* `metric_modes_exact`, `metric_modes_gap` : Corollary 4, with equal eigenvalues within groups and
   with a spread.
 * `null_variance_corr` : Theorem 2 for the correlation at `s = 0`.
 * `truncation_ratio`, `one_le_truncation_ratio`, `one_le_truncation_ratio_of_antitone` : Theorem 5
@@ -228,7 +228,7 @@ theorem power_ratio_ge (R : Rotations n) (β : Coef d) (j : κ) {lo hi : ℝ} (h
 
 end Power
 
-/-! ### Corollary 3 -/
+/-! ### Corollary 4 -/
 
 section Metric
 
@@ -238,7 +238,7 @@ variable {κ : Type*} [Fintype κ] {n : κ → ℕ}
 noncomputable def diagGaussian (d v : (j : κ) → Fin (n j) → ℝ) : Measure (Coef d) :=
   (white n).map fun x j i => √(v j i) * x j i
 
-/-- **Corollary 3.** Let the covariance of a Gaussian map be `f(-Δ_G)`, so that its coefficients
+/-- **Corollary 4.** Let the covariance of a Gaussian map be `f(-Δ_G)`, so that its coefficients
 in the modes of `Δ_G` are independent with variances `f(μ)`. If the eigenvalues are equal within
 each group, the test with weights `d = μ^(1/2)` is exact. -/
 theorem metric_modes_exact (μ : (j : κ) → Fin (n j) → ℝ) (f : ℝ → ℝ)
@@ -294,7 +294,7 @@ lemma frob_perp_diagonal_le (a : Idx n → ℝ) {δ : ℝ}
     _ ≤ (δ * m ⟨j, i⟩) ^ 2 := pow_le_pow_left₀ (abs_nonneg _) hb 2
     _ = _ := by ring
 
-/-- **Corollary 3, unequal eigenvalues.** If the scaled variances of the first map differ by at
+/-- **Corollary 4, unequal eigenvalues.** If the scaled variances of the first map differ by at
 most a fraction `δ` within groups, the error in the variance of the null is at most `δ` times the
 size of the two covariances. -/
 theorem metric_modes_gap {P Q : Measure (Vec n)} [SFinite P] [SFinite Q] (hP : FiniteSecond P)

@@ -1,4 +1,4 @@
-"""Fig. 2C and Table 3: anisotropic operator, with the metric known or estimated (Corollary 3)."""
+"""Fig. 2C and Table 3: anisotropic operator, with the metric known or estimated (Corollary 4)."""
 
 import numpy as np
 from joblib import Parallel, delayed
