@@ -2,7 +2,7 @@ import os.path as op
 from pathlib import Path
 import numpy as np
 
-from eigenstrapping.fit import SampledSurrogateMaps
+from brainspace.null_models.variogram import SampledSurrogateMaps
 from eigenstrapping_analysis.utils import (
     get_rootdir, MSEED, join, save_npy, load_npy
 )
@@ -16,6 +16,26 @@ OUTDIR = Path(ROOTDIR, 'results', 'cortical', parents=True, exist_ok=True).resol
 
 nsurrs = 1000
 seed = MSEED
+
+def paired_variograms(model, brain_map, *null_sets):
+    """
+    Variograms of a map and of the nulls in each set. Each one is evaluated at a
+    random sample of vertices, which the map and the nulls in the same position
+    of each set have in common.
+
+    Returns an array of shape (1 + number of sets, number of nulls, model.nh),
+    where the map is first.
+    """
+    curves = []
+    for nulls in zip(*null_sets):
+        rows = model.sample(brain_map.size)
+        distance = model._dist[rows]
+        near = distance < np.percentile(distance, model.pv)
+        for values in (brain_map, *nulls):
+            v = model.compute_variogram(model._check_map(values), rows)
+            curves.append(model.smooth_variogram(distance[near], v[near]))
+    
+    return np.reshape(curves, (-1, 1 + len(null_sets), model.nh)).swapaxes(0, 1)
 
 # necessary files
 D = join(DATADIR, 'distmat', 'distmat_32k.npy')
@@ -32,41 +52,12 @@ hcp_data_target = hcp_data[0][1]
 corr, _, rand_corrs = compare_maps(hcp_data_source, hcp_data_target, nulls=rand_nulls, return_nulls=True)
 _, _, eigen_corrs = compare_maps(hcp_data_source, hcp_data_target, nulls=eigen_nulls, return_nulls=True)
 
-# Compute target & surrogate map variograms
-generator = SampledSurrogateMaps(nh=40, seed=seed) # nh = 40, default otherwise
-generator.fit(D, index)
-
-# compute random surrogates
-surr_rand = np.empty((nsurrs, generator.nh))
-surr_eigen = np.empty((nsurrs, generator.nh))
-emp_var_samples = np.empty((nsurrs, generator.nh))
-u0_samples = np.empty((nsurrs, generator.nh))
-for i in range(nsurrs):
-    xi = generator._check_map(hcp_data_source)
-    idx = generator.sample(xi.size)  # Randomly sample a subset of brain areas
-    v = generator.compute_variogram(xi, idx)
-    u = generator._dist[idx, :]
-    umax = np.percentile(u, generator.pv)
-    uidx = np.where(u < umax)
-    emp_var_i, u0i = generator.smooth_variogram(
-        u=u[uidx], v=v[uidx], return_h=True)
-    emp_var_samples[i], u0_samples[i] = emp_var_i, u0i
-    # Random Surrogate
-    surri = generator._check_map(rand_nulls[i])
-    v_rand = generator.compute_variogram(surri, idx)
-    surr_rand[i] = generator.smooth_variogram(
-        u=u[uidx], v=v_rand[uidx], return_h=False
-    )
-    
-    # Eigen surrogate
-    surri = generator._check_map(eigen_nulls[i])
-    v_eigen = generator.compute_variogram(surri, idx)
-    surr_eigen[i] = generator.smooth_variogram(
-        u=u[uidx], v=v_eigen[uidx], return_h=False
-    )
-
-u0 = u0_samples.mean(axis=0)
-emp_var = emp_var_samples.mean(axis=0)
+# variograms of the map, the random nulls and the eigenstrapping nulls
+model = SampledSurrogateMaps(nh=40, random_state=seed).fit(D, index)
+var_map, surr_rand, surr_eigen = paired_variograms(
+    model, hcp_data_source, rand_nulls[:nsurrs], eigen_nulls[:nsurrs])
+emp_var = var_map.mean(axis=0)
+u0 = model.h
 
 # save for later
 save_npy(join(OUTDIR, 'hcp_source_target_corr.npy'), corr)

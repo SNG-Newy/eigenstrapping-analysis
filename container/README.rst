@@ -10,11 +10,13 @@ Once you've `downloaded <https://osf.io/download/hv7q5>`_ the image and put it i
 
 .. code-block:: bash
 
-    docker import container/eigenstrapping_analysis.tar.gz eigenstrapping_analysis:latest &\
-        docker run -w ${PWD} -it eigenstrapping_analysis                                   \
+    docker import container/eigenstrapping_analysis.tar.gz eigenstrapping_analysis:latest &&\
+        docker run -w ${PWD}                                                               \
+        -v ${PWD}/container/license.txt:/opt/freesurfer-6.0.0-min/license.txt:ro           \
+        -it eigenstrapping_analysis                                                        \
         /neurodocker/startup.sh                                                            \
         make all
 
 If you get errors like `permission denied while trying to connect to the Docker daemon socket` and so on, try running the above with `sudo` prepended to the `docker` commands. Also, this will take a very long time unless you're running it on a HPC! Try to run the `make` with other options (see `here <../README.rst>`_)
 
-NOTE: If you do build the image manually with ``sh gen_docker.sh``, you will need to first source your own Freesurfer license file and place it in this folder.
+NOTE: You need your own FreeSurfer license file, because the image does not include one. It is free from the `FreeSurfer website <https://surfer.nmr.mgh.harvard.edu/registration.html>`_. Save it in this folder as ``license.txt``, and the command above makes it available in the container. Git ignores this file, so that your license is not committed by accident.
