@@ -1,4 +1,4 @@
-"""Fig. 1E and Table 3: rotation within the modes of the operator that generated the maps (Corollary 2).
+"""Fig. 1E and Table 3: rotation within the modes of the operator that generated the maps (Corollary 3).
 
 Maps are tau (kappa^2 - Laplacian)^-1 W, with a correlation length of 35 mm at the front and 7 mm at
 the rear, and tau chosen to give unit variance at each vertex. The assumed ratio of the two lengths

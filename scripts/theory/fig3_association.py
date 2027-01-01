@@ -1,4 +1,4 @@
-"""Fig. 2E, 2F and Table 5: shared heterogeneity against true association (Theorems 6 to 9).
+"""Fig. 3E, 3F and Table 5: shared heterogeneity against true association (Theorems 6 to 9).
 
 y = F w and z = F (rho w + sqrt(1 - rho^2) xi), so both maps have covariance C = FF' and are
 associated only through rho. The second moment of T = <y, z> is V0 + H + A:
@@ -132,4 +132,4 @@ if __name__ == "__main__":
             out["moments by rho"] = second_moments_by_rho(F, V, trace)
         result[name] = out
         print(name, out, flush=True)
-    save("fig2_association", result)
+    save("fig3_association", result)

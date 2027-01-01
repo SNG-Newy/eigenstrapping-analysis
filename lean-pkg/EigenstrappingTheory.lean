@@ -2,6 +2,7 @@ import EigenstrappingTheory.Exactness
 import EigenstrappingTheory.Rotations
 import EigenstrappingTheory.OnePair
 import EigenstrappingTheory.Variance
+import EigenstrappingTheory.Bartlett
 import EigenstrappingTheory.Corollaries
 import EigenstrappingTheory.Size
 import EigenstrappingTheory.Beta

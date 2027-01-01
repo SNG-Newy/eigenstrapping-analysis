@@ -33,21 +33,21 @@ def table3():
     print(f"Thm 5     null variance ratio {min(observed):.2f} to {max(observed):.2f}, ", end="")
     print(f"1/F_L {min(bound):.2f} to {max(bound):.2f}")
     a = load("fig1_adapted_modes")
-    print(f"Cor. 2    standard modes {a['standard']:.3f}, adapted modes {a[1.0]:.3f}")
+    print(f"Cor. 3    standard modes {a['standard']:.3f}, adapted modes {a[1.0]:.3f}")
     d = load("fig1_dimensions")
     for name in ("both homogeneous", "one heterogeneous", "both heterogeneous"):
         print(f"Boxes     {name}", " ".join(f"{d[n, name]:.3f}" for n in (1, 2, 3, 4)))
-    moments = [x for r in load("fig2_association").values() for x in r["moments"].values()]
+    moments = [x for r in load("fig3_association").values() for x in r["moments"].values()]
     ratio, error = zip(*moments)
     print(f"Thm 6     simulated/closed form {min(ratio):.3f} to {max(ratio):.3f}, SE {max(error):.3f}")
-    m = load("fig2_metric")
+    m = load("fig3_metric")
     for name in ("length", "direction"):
-        print(f"Cor. 3    {name} varies: ", ", ".join(f"{k} {x:.3f}" for k, x in m[name].items()))
+        print(f"Cor. 4    {name} varies: ", ", ".join(f"{k} {x:.3f}" for k, x in m[name].items()))
 
 
 def table4():
     heading("Table 4. False positive rates for homogeneous maps")
-    result = load("fig2_truncation")
+    result = load("fig3_truncation")
     row("slope", list(result))
     names = ("all", "truncated", "truncated, matched", "all, adjusted", "truncated, adjusted")
     for name in names:
@@ -56,7 +56,7 @@ def table4():
 
 def table5():
     heading("Table 5. Rejection rates when both maps share the same heterogeneity")
-    for pattern, result in load("fig2_association").items():
+    for pattern, result in load("fig3_association").items():
         print(f"{pattern} varies: eta = {result['eta']:.3f}, N = {result['N']:.1f}")
         row("rho", [0.0, 0.05, 0.1, 0.2])
         for name, p in result["rates"].items():
@@ -66,7 +66,7 @@ def table5():
 
 def table6():
     heading("Table 6. False positive rates for lattice fields")
-    result, estimated = load("fig2_exponent"), load("fig2_exponent_estimated")
+    result, estimated = load("fig3_exponent"), load("fig3_exponent_estimated")
     cells = (0, 2, 4, 6, 8)
     for noise in ("independent", "same"):
         print(f"{noise} noise in the two halves")
@@ -79,14 +79,14 @@ def table6():
 def table7():
     heading("Table 7. The homogeneity test")
     row("maps", ["FPR", "24 reg.", "halves", "gated"])
-    for key, r in load("fig3_homogeneity").items():
+    for key, r in load("fig4_homogeneity").items():
         row(" ".join(map(str, key)), [float(r[k]) for k in ("fpr", "regions", "halves", "gated")])
 
 
 def table8():
     heading("Table 8. Randomising subjects")
     row("pattern, noise, subjects, rho", ["flips", "eigen.", "largest"])
-    for key, r in load("fig3_subjects").items():
+    for key, r in load("fig4_subjects").items():
         row(" ".join(map(str, key)), [float(r[k]) for k in ("sign flips", "eigenstrapping", "largest p")])
 
 

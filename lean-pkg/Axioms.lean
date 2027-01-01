@@ -39,6 +39,13 @@ open Eigenstrapping
 #print axioms variance_gap_eq_zero
 #print axioms truncation_margin
 
+-- Bartlett
+#print axioms observed_mean_eq_zero
+#print axioms bartlett
+#print axioms bartlett_gap
+#print axioms bartlett_homogeneous
+#print axioms bartlett_stationary
+
 -- Corollaries
 #print axioms same_null
 #print axioms either_map_exact

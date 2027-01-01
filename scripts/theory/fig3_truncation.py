@@ -1,4 +1,4 @@
-"""Fig. 2A and Table 4: homogeneous maps, with truncation and amplitude adjustment.
+"""Fig. 3A and Table 4: homogeneous maps, with truncation and amplitude adjustment.
 
 Also compares the FWHM estimate with Connectome Workbench, if wb_command is installed.
 """
@@ -90,4 +90,4 @@ if __name__ == "__main__":
         )
         result[a] = false_positive_rates(Y, Z, seed=int(10 * a))
         print(a, result[a], flush=True)
-    save("fig2_truncation", result)
+    save("fig3_truncation", result)

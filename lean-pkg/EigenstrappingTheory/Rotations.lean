@@ -21,7 +21,7 @@ with `R j` Haar-distributed on `SO(n j)`, independently across groups. One-mode 
   rotationally invariant within each eigengroup.
 * `energy_conserved`, `power_ratio_le` : Proposition 1.
 * `inner_rotate_left` : Corollary 1.
-* `gaussian_homogeneous`, `adapted_modes_exact` : Corollary 2.
+* `gaussian_homogeneous`, `adapted_modes_exact` : Corollary 3.
 -/
 
 open MeasureTheory Measure Matrix Finset
@@ -325,7 +325,7 @@ theorem gaussian_homogeneous (c : κ → ℝ) : Homogeneous (Rotations n) (gauss
   rw [map_map (measurable_const_smul R) (measurable_ofWhite c), hc]
   conv_rhs => rw [← hall.map_eq, map_map (measurable_ofWhite c) hall.measurable]
 
-/-- **Corollary 2 (operator-adapted modes).** If the coefficients of a Gaussian map in the modes
+/-- **Corollary 3 (operator-adapted modes).** If the coefficients of a Gaussian map in the modes
 of its own operator have variance `μ⁻ˢ`, and the weights are `d = μ^(s/2)`, the test is exact for
 any grouping of the modes. -/
 theorem adapted_modes_exact (M : ℕ) {T : Coef d → ℝ} (hT : Measurable T) {α : ℝ} (hα : 0 ≤ α) :

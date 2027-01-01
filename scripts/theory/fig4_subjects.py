@@ -1,4 +1,4 @@
-"""Fig. 3E and Table 8: subject-level sign flips (Greve et al., 2026) and eigenstrapping (Proposition 6).
+"""Fig. 4E and Table 8: subject-level sign flips (Greve et al., 2026) and eigenstrapping (Proposition 6).
 
 both maps : each modality has its own population pattern, independent of the other, plus noise in each
             subject that is rougher than, similar to, or smoother than the patterns
@@ -109,4 +109,4 @@ if __name__ == "__main__":
             rates = (np.array(p) <= 0.05 + 1e-9).mean(0)
             result[condition] = dict(zip(("sign flips", "eigenstrapping", "largest p"), rates))
             print(condition, {k: round(float(x), 3) for k, x in result[condition].items()}, flush=True)
-    save("fig3_subjects", result)
+    save("fig4_subjects", result)

@@ -151,7 +151,7 @@ def map_test_by_cell(Y, Zs, cell, get_basis, seed, keep=None, **options):
     return out
 
 
-# ---------------------------------------------------------------- homogeneity test (Corollary 4)
+# ---------------------------------------------------------------- homogeneity test (Corollary 5)
 
 
 class HomogeneityTest:

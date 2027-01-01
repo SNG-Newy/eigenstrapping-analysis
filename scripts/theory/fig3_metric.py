@@ -1,4 +1,4 @@
-"""Fig. 2C and Table 3: anisotropic operator, with the metric known or estimated (Corollary 3)."""
+"""Fig. 3C and Table 3: anisotropic operator, with the metric known or estimated (Corollary 4)."""
 
 import numpy as np
 from joblib import Parallel, delayed
@@ -49,4 +49,4 @@ if __name__ == "__main__":
 
         result[name] = out
         print(name, {k: round(float(x), 4) for k, x in out.items()}, flush=True)
-    save("fig2_metric", result)
+    save("fig3_metric", result)
