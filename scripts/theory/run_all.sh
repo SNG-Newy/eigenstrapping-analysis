@@ -44,5 +44,9 @@ fi
 PYTHONPATH="$OLD${PYTHONPATH:+:$PYTHONPATH}" $PYTHON fig5_timing.py old
 $PYTHON fig5_timing.py new
 
-for i in 1 2 3 4 5; do $PYTHON plot_fig$i.py; done
+# Fig. 6: choosing the rule of the automatic test on the right hemisphere, and checking it on the left
+$PYTHON fig6_rule.py
+$PYTHON fig6_automatic.py
+
+for i in 1 2 3 4 5 6; do $PYTHON plot_fig$i.py; done
 $PYTHON print_tables.py
