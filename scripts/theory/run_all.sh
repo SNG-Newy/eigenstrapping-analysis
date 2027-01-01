@@ -41,5 +41,8 @@ fi
 PYTHONPATH="$OLD${PYTHONPATH:+:$PYTHONPATH}" $PYTHON fig4_timing.py old
 $PYTHON fig4_timing.py new
 
-for i in 1 2 3 4; do $PYTHON plot_fig$i.py; done
+# Fig. 5
+$PYTHON fig5_bartlett.py
+
+for i in 1 2 3 4 5; do $PYTHON plot_fig$i.py; done
 $PYTHON print_tables.py

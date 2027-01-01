@@ -1,7 +1,7 @@
 Simulations for the theory paper
 ================================
 
-These scripts run every simulation in our follow-up paper on the theory of eigenstrapping, draw its four figures and print its tables. They are independent of the other folders in this repository.
+These scripts run every simulation in our follow-up paper on the theory of eigenstrapping, draw its five figures and print its tables. They are independent of the other folders in this repository.
 
 Requirements
 ------------
@@ -49,9 +49,10 @@ Script                                Output
 ``fig3_subjects.py``                  Fig. 3E, Table 8
 ``fig3_slope.py``                     Fig. 3F
 ``fig4_timing.py``                    Fig. 4
+``fig5_bartlett.py``                  Fig. 5
 ====================================  =======================================
 
-``plot_fig1.py`` to ``plot_fig4.py`` draw the figures, and ``print_tables.py`` prints Tables 3 to 8.
+``plot_fig1.py`` to ``plot_fig5.py`` draw the figures, and ``print_tables.py`` prints Tables 3 to 8.
 
 Shared code is in ``surface.py`` (modes, smoothness and truncation), ``nulls.py`` (coefficient rotation and p-values), ``operators.py`` (anisotropic and variable exponent operators and their estimators) and ``lattice.py`` (heterogeneous maps).
 
