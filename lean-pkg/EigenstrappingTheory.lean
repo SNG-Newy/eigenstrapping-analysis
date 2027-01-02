@@ -16,3 +16,7 @@ import EigenstrappingTheory.GaussianFamily
 import EigenstrappingTheory.Division
 import EigenstrappingTheory.Onset
 import EigenstrappingTheory.Power
+import EigenstrappingTheory.FittedTest
+import EigenstrappingTheory.FittedMoments
+import EigenstrappingTheory.FittedExchange
+import EigenstrappingTheory.FittedExpansion

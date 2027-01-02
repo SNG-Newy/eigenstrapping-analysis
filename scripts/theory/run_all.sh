@@ -48,5 +48,14 @@ $PYTHON fig5_timing.py new
 $PYTHON fig6_rule.py
 $PYTHON fig6_automatic.py
 
-for i in 1 2 3 4 5 6; do $PYTHON plot_fig$i.py; done
+# Appendix A
+$PYTHON fitted_models.py
+$PYTHON figA_examples.py
+$PYTHON figA_error.py
+$PYTHON figA_parameters.py
+$PYTHON figA_calibration.py
+$PYTHON figA_valid.py
+$PYTHON figA_vertices.py
+
+for i in 1 2 3 4 5 6 A; do $PYTHON plot_fig$i.py; done
 $PYTHON print_tables.py

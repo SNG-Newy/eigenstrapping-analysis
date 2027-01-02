@@ -1,7 +1,7 @@
 Simulations for the theory paper
 ================================
 
-These scripts run every simulation in our follow-up paper on the theory of eigenstrapping, draw its six figures and print its tables. They are independent of the other folders in this repository.
+These scripts run every simulation in our follow-up paper on the theory of eigenstrapping, draw its figures and print its tables. They are independent of the other folders in this repository.
 
 Requirements
 ------------
@@ -21,7 +21,7 @@ Running
 
 or run ``scripts/theory/run_all.sh``. To run one script, go to ``scripts/theory``, run ``make_modes.py`` once, and then the script. ``fig1_lattice.py``, ``fig3_variogram.py``, ``fig3_exponent.py``, ``fig3_exponent_estimated.py``, ``fig4_larger_p.py`` and ``fig6_automatic.py`` also need ``make_lattice_maps.py``.
 
-Results go to ``scripts/theory/results``, or to the folder in the environment variable ``THEORY_RESULTS``. A full run needs about 9 GB of disk space, most of it for the anisotropic operators, which are saved the first time they are used. It takes a few hours on 12 cores. The slowest scripts are ``fig4_larger_p.py`` and ``fig6_automatic.py`` (50 minutes each), ``fig4_homogeneity.py`` (30 minutes) and ``make_lattice_maps.py`` with ``fig1_lattice.py`` (20 minutes).
+Results go to ``scripts/theory/results``, or to the folder in the environment variable ``THEORY_RESULTS``. A full run needs about 9 GB of disk space, most of it for the anisotropic operators, which are saved the first time they are used. It takes a few hours on 12 cores. The slowest scripts are ``fig4_larger_p.py`` and ``fig6_automatic.py`` (50 minutes each), ``fig4_homogeneity.py`` and ``figA_error.py`` (30 minutes each), ``figA_calibration.py`` and ``figA_valid.py`` (20 minutes each) and ``make_lattice_maps.py`` with ``fig1_lattice.py`` (20 minutes).
 
 All seeds are fixed. The signs of the modes of the anisotropic operators are arbitrary, so results that use them differ slightly each time these modes are computed. Running times in Fig. 5 depend on the computer.
 
@@ -52,10 +52,17 @@ Script                                Output
 ``fig5_timing.py``                    Fig. 5
 ``fig6_rule.py``                      rule of the automatic test, Section 3.12
 ``fig6_automatic.py``                 Fig. 6
+``fitted_models.py``                  check of the fits, Section A.6
+``figA_examples.py``                  Figs. A1A and A2A
+``figA_error.py``                     Figs. A1B and A2B
+``figA_parameters.py``                Figs. A1C and A2C
+``figA_calibration.py``               Figs. A1D and A2D
+``figA_valid.py``                     Figs. A1E and A2E
+``figA_vertices.py``                  test with 2,500 modes, Section A.7
 ====================================  =======================================
 
-``plot_fig1.py`` to ``plot_fig6.py`` draw the figures, and ``print_tables.py`` prints Tables 3 to 8.
+``plot_fig1.py`` to ``plot_fig6.py`` and ``plot_figA.py`` draw the figures, and ``print_tables.py`` prints Tables 3 to 8.
 
-Shared code is in ``surface.py`` (modes, smoothness and truncation), ``nulls.py`` (coefficient rotation and p-values), ``operators.py`` (anisotropic and variable exponent operators and their estimators), ``lattice.py`` (heterogeneous maps) and ``map_pairs.py`` (pairs of maps for Fig. 6).
+Shared code is in ``surface.py`` (modes, smoothness and truncation), ``nulls.py`` (coefficient rotation and p-values), ``operators.py`` (anisotropic and variable exponent operators and their estimators), ``lattice.py`` (heterogeneous maps), ``map_pairs.py`` (pairs of maps for Fig. 6) and ``fitted_models.py`` (models fitted to the map, for Appendix A).
 
 Fig. 5 compares two versions of the toolbox. The older one is commit ``b916302``, the last to rotate the modes themselves. ``fig5_timing.py`` passes the seed to its rotations so that both versions draw the same ones.

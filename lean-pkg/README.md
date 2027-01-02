@@ -1,6 +1,6 @@
 # Eigenstrapping theory in Lean 4
 
-Machine-checked proofs of the results behind eigenstrapping. They accompany the theory note *Eigenstrapping as a group action: exactness, heterogeneity and N dimensions* (N. C. Koussis) and use the same numbering. The method itself is described in [Koussis et al. (2025)](https://doi.org/10.1162/IMAG.a.71).
+Machine-checked proofs of the results behind eigenstrapping. They accompany our follow-up paper on the theory of eigenstrapping and use the same numbering. The method itself is described in [Koussis et al. (2025)](https://doi.org/10.1162/IMAG.a.71).
 
 The project has no `sorry` (Lean's marker for a missing proof). Every theorem depends only on Lean's three standard axioms: `propext`, `Classical.choice` and `Quot.sound`.
 
@@ -12,7 +12,7 @@ Eigenstrapping writes a map as a sum of geometric eigenmodes, scales the coeffic
 
 A map with this property is called *homogeneous*. Normality, a spherical surface and equal eigenvalues within a group are not needed.
 
-| Result in the note | Lean theorem | File |
+| Result in the paper | Lean theorem | File |
 |:--|:--|:--|
 | Theorem 1: the test is valid for a homogeneous map | `eigenstrapping_exact`, `exact_of_homogeneous`, `exact_random` | `Rotations`, `Exactness` |
 | Theorem 1: the false positive rate is exactly α without ties | `size_of_homogeneous` | `Size` |
@@ -44,7 +44,13 @@ A map with this property is called *homogeneous*. Normality, a spherical surface
 | Proposition 5: rejection averages at most α over the rotated versions of any map | `average_power_le` | `Exactness` |
 | Gate: an extra condition for rejection never raises the false positive rate | `gate` | `Exactness` |
 | Theorem 11: the largest p-value is valid if any one model is right | `max_exact`, `max_exact_family` | `Exactness`, `Corollaries` |
+| Theorem 12: the largest p-value over the models that the map does not reject is valid | `unknown_model_valid`, `unknown_model_eigenstrapping`, `pStar_valid`, `pStar_max_valid` | `FittedTest` |
 | Proposition 6: randomising subjects | `sign_flip_exact`, `mean_moment`, `flip_moment`, `subject_flip_limit` | `Comparison` |
+| Theorem A1 and equation (A4): variance gap when the model is fitted to the map | `fitted_gap`, `fixed_gap`, `corr_ratio`, `white_ratio` | `FittedMoments` |
+| Theorem A2: surrogates from a fitted model are exchangeable with the map only if the fit is always right | `right_of_exchangeable`, `right_of_exchangeable_joint`, `constant_on_rotations` | `FittedExchange` |
+| Theorem A3 and equations (A8) and (A9): error of the test with a fitted model | `fitted_error`, `first_identity`, `second_identity`, `mirror_error` | `FittedExpansion` |
+| Corollary A1: the leading error is zero if the second map is homogeneous and rotation keeps the norm of the map | `beta_flat`, `fitted_error_flat` | `FittedExpansion` |
+| Corollary A2: a model fitted to another map | `external_error` | `FittedExpansion` |
 
 ## What is taken as given
 
@@ -52,14 +58,16 @@ Three results use a classical fact that is cited, not proved here:
 
 - **Spread within a group (`spread_le`).** Weyl's law with its remainder (Hörmander, 1968) is a hypothesis of the theorem.
 - **Theorem 10.** The proof is for the principal symbol of the covariance operator. That the symbol gives the local spectrum to leading order is a classical result (Strichartz, 1972).
-- **Eigengroup sizes.** `groupSize` is defined by the formula in the note. That it is the dimension of the eigenspace on the sphere is a classical fact.
+- **Eigengroup sizes.** `groupSize` is defined by the formula in the paper. That it is the dimension of the eigenspace on the sphere is a classical fact.
 
-Two theorems have conditions worth knowing:
+Some theorems have conditions worth knowing:
 
 - **Exact size (`size_of_homogeneous`, `either_map_size`)** needs α(M + 1) to be an integer and ties to have probability zero.
 - **Theorem 4 (`second_order_onset`)** needs at least one group with two or more modes. If every group has one mode, the rotations are sign flips, two surrogates can be identical, and the false positive rate at homogeneity can be below α.
+- **Theorem A2 (`right_of_exchangeable`)** needs a Gaussian map in which every group has nonzero scaled coefficients, and a fit that does not change when the map is rescaled.
+- **Theorem A3 (`fitted_error`)** assumes that the probability of rejection, given the map, has three derivatives in the parameters with one bound for all maps (the structure `Family`). It bounds the error for a fixed number of parameters.
 
-The finite element discretisation in Section 2.9, equation (7) and the simulations are outside the scope of these proofs.
+The finite element discretisation in Section 2.9, equation (7), the approximations (A10) and (A11) and the simulations are outside the scope of these proofs.
 
 A successful build shows that the stated theorems follow from their assumptions. It does not show that a given brain map meets those assumptions. That is an empirical question, which `SurfaceEigenstrapping.homogeneity_test` in the [Python package](https://github.com/SNG-Newy/eigenstrapping) is there to help with.
 
@@ -110,6 +118,13 @@ Near homogeneity and near independence:
 Operators:
 
 - `Operators.lean`: metrics, exponents and group sizes
+
+Parameters fitted to the map:
+
+- `FittedTest.lean`: Theorem 12, a valid test when the model is not known
+- `FittedMoments.lean`: Theorem A1, the variance gap
+- `FittedExchange.lean`: Theorem A2, when the surrogates are exchangeable with the map
+- `FittedExpansion.lean`: Theorem A3, the size of the error
 
 These are in `EigenstrappingTheory/`. In the main folder:
 
