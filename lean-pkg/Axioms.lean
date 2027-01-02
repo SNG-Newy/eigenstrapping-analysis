@@ -163,3 +163,28 @@ open Eigenstrapping
 #print axioms null_corr_mean
 #print axioms null_corr_sq
 #print axioms null_corr_sq_pair
+
+-- FittedTest
+#print axioms pStar_valid
+#print axioms unknown_model_valid
+#print axioms unknown_model_eigenstrapping
+
+-- FittedMoments
+#print axioms fixed_gap
+#print axioms fitted_gap
+#print axioms corr_ratio
+#print axioms white_ratio
+
+-- FittedExchange
+#print axioms constant_on_rotations
+#print axioms right_of_exchangeable
+#print axioms right_of_exchangeable_joint
+
+-- FittedExpansion
+#print axioms first_identity
+#print axioms second_identity
+#print axioms fitted_error
+#print axioms fitted_error_flat
+#print axioms mirror_error
+#print axioms external_error
+#print axioms beta_flat
